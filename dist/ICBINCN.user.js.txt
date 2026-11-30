@@ -11,9 +11,9 @@ To Install: Google and download the Chrome extension “Tampermonkey”. Extensi
 
 To Update: Select All (Ctrl+A on Windows, Cmd+A on Mac), then Copy, open Tampermonkey and open your current “ICBiNCn” script, select and replace ALL of it by pasting, then just above the fresh script click “File” and “Save”. If you have a Case.net page open already, refresh the page.*/
 // ==UserScript==
-// @name         ICBiNCn 11.24
+// @name         ICBiNCn 11.30
 // @namespace    http://tampermonkey.net/
-// @version      2026-11-24
+// @version      2026-11-30
 // @description  Background Case.net scraper using JSON/XHR endpoints. Navs to search results pages, pulls case data via POST requests, then writes to a persistent log for copying. Now with Track This Case.
 // @author       Mason Scott
 // @match        https://www.courts.mo.gov/casenet/*
@@ -5086,7 +5086,7 @@ function textBuilderInfographicModel(source,measure) {
   add(source.type === 'eligible' ? 'Next Steps for TIC' : 'Next Steps for You',38,true,'stepsHeading');
   if (source.type === 'eligible') {
     add('Update you after Court decision',23,false,'step');
-  } else add('',23,false,'step');
+  } else add('Contact each Court clerk for information on cases there',23,false,'step');
   textBuilderInfographicReflow(model,measure);
   return model;
 }
