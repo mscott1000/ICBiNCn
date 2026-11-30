@@ -1,6 +1,6 @@
-# Casey winter skin — stored, inactive
+# Casey winter skin
 
-The winter skin is stored for a later seasonal swap and is not enabled or embedded in the installable userscript. Only the 10-pixel lift and revised pass captions are active changes. A November 30 reminder was requested in the originating chat.
+The saved winter skin was activated on 2026-11-30 through `assets/casey-name-search/skins/active.json`. The Original skin remains available. To switch back, set `skin` to `original` in that file, then run the asset builder and userscript builder.
 
 - `index.html`: Original/Winter switch, play/pause, and actual-size/2× inspection across the three pass positions.
 - `standalone.html`: self-contained offline preview with both skins embedded. Open in a browser.
@@ -10,4 +10,4 @@ The winter skin is stored for a later seasonal swap and is not enabled or embedd
 
 The placement adjustment lifts the figure/ground/caption layer by 10 rendered screen pixels, accounting for UI scale. Only figure captions change to `1/3 - Criminal`, `2/3 - Traffic/Municipal`, and `3/3 - Municourt`. Status-bar messages are untouched.
 
-The hat was generated as a separate accessory using the existing Casey artwork as its style reference. The figure was not redrawn. Winter assets are not referenced by or embedded into the production userscript.
+The hat was generated as a separate accessory using the existing Casey artwork as its style reference. The figure was not redrawn. The selected skin is embedded by the asset builder; the hat source and preview files are not bundled.

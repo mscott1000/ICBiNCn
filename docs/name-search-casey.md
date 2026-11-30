@@ -75,4 +75,4 @@ position, matching the approved placement preview in every frame. The asset mani
 
 ## Skins
 
-The unchanged approved artwork is recorded as `Original` in `assets/casey-name-search/skins/original.json`. The winter hat/snow variant is stored separately in `assets/casey-name-search/skins/winter/` and is not included in the production bundle. Preview and retooling instructions are in `previews/casey-winter/README.md`. Activating that skin is a separate change; the current asset builder continues to embed only the original artwork.
+The Original skin is retained in `assets/casey-name-search/skins/original.json`. The saved winter hat/snow skin is active as of 2026-11-30. `assets/casey-name-search/skins/active.json` selects `winter` or `original`; run `python scripts/build_casey_name_search_assets.py` followed by `python scripts/build_tampermonkey.py` after changing it. The builder verifies selected asset hashes and animation dimensions/timing, and embeds only the selected sprite, idle pose, and ground. Preview instructions remain in `previews/casey-winter/README.md`.
