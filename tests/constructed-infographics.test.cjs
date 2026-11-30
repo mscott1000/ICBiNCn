@@ -62,7 +62,7 @@ test('mixed summaries finish at Address and retain their separate reason inputs'
 test('ineligible steps start with one field, reflow without overlaps, and retain locked case content',()=>{
  const c=setup();const model=c.textBuilderInfographicModel({type:'ineligible',sections:[{title:'Repeat Attempt',text:'- 123: Register Vehicle - warrant'}]},measure);
  assert.equal(model.boxes.filter(b=>b.kind==='step').length,1);
- assert.equal(model.boxes.find(b=>b.kind==='step').text,'');
+ assert.equal(model.boxes.find(b=>b.kind==='step').text,'Contact each Court clerk for information on cases there');
  const original=JSON.stringify(model.boxes.filter(b=>b.kind!=='step'));
  model.boxes.find(b=>b.kind==='step').text=Array(40).fill('Long next step entry').join('\n');
  model.boxes.push({id:'another',text:'Second step',kind:'step',x:44,y:0,width:712,size:23,bold:false});

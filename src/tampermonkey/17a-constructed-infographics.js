@@ -193,7 +193,7 @@ function textBuilderInfographicModel(source,measure) {
   add(source.type === 'eligible' ? 'Next Steps for TIC' : 'Next Steps for You',38,true,'stepsHeading');
   if (source.type === 'eligible') {
     add('Update you after Court decision',23,false,'step');
-  } else add('',23,false,'step');
+  } else add('Contact each Court clerk for information on cases there',23,false,'step');
   textBuilderInfographicReflow(model,measure);
   return model;
 }
