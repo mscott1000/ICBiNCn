@@ -3,7 +3,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const file=fs.readFileSync(`${__dirname}/../src/tampermonkey/17a-constructed-infographics.js`,'utf8');
-function setup(data={}) {const c=vm.createContext({textBuilderState:{data},GM_addStyle:()=>{},escapeHtml:s=>s});vm.runInContext(file,c);return c;}
+const formatting=fs.readFileSync(`${__dirname}/../src/tampermonkey/15-log-formatting-reused-from-your-dom-tool-adapted.js`,'utf8');
+function setup(data={}) {
+ const c=vm.createContext({textBuilderState:{data},GM_addStyle:()=>{},escapeHtml:s=>s,norm:s=>String(s || '').replace(/\s+/g,' ').trim()});
+ vm.runInContext(formatting.slice(formatting.indexOf('  const MUNICIPALITY_CONTACTS_RAW')),c);
+ vm.runInContext(file,c);return c;
+}
 const measure=(text,size)=>Array.from(text).length*size*0.55;
 test('table case entries extract full case text and explicit warrant/license statuses',()=>{
  const c=setup();
@@ -27,9 +32,9 @@ test('eligible and ineligible sources use only entered summaries and correct rea
  assert.equal(sources[1].sections.map(s=>s.title).join('|'),'Repeat Attempt|Recent FTA, Not a Warrant Yet|Out of TIC Network');
  assert.equal(sources[1].sections.map(s=>s.text).join('|'),'repeat input|fta input|network input');
  for(const reason of c.textBuilderInfographicReasons().filter(r=>r.path)){
-  c.textBuilderState.data={researchType:reason.path,ineligibleCases:'raw input',privateAttorneyCases:'attorney input',remainingIneligibleCases:'remaining input'};
+  c.textBuilderState.data={researchType:reason.path,ineligibleCases:'raw input',privateAttorneyCases:'attorney input',multipleUpcomingDates:'upcoming input',remainingIneligibleCases:'remaining input'};
   const s=c.textBuilderInfographicSources()[0];assert.equal(s.type,'ineligible');assert.equal(s.sections[0].title,reason.title);
-  assert.equal(s.sections[0].text,reason.label==='Private Attorney'?'attorney input':'raw input');
+  assert.equal(s.sections[0].text,reason.upcomingOnly?'upcoming input':reason.label==='Private Attorney'?'attorney input':'raw input');
  }
  c.textBuilderState.data={researchType:'Nothing Found'};assert.equal(c.textBuilderInfographicSources().length,0);
  c.textBuilderState.data={researchType:'CanDo: Everything',eligibleCases:'eligible only'};assert.equal(c.textBuilderInfographicSources()[0].type,'eligible');
@@ -211,4 +216,26 @@ test('private-attorney sections list full title-cased names once below their cas
  const blank=c.textBuilderInfographicModel({type:'ineligible',sections:[{title:'Private Attorney',text:'COURT\n- 123: Charge - warrant'}]},measure);
  assert.equal(blank.boxes.filter(b=>b.kind==='attorney').length,0);
  assert.equal(c.textBuilderInfographicCaseEntry('- 123: Charge - warrant, attorney Michelle Funkenbusch').attorney,'');
+});
+
+test('upcoming dates use the existing table and add known phones without changing court titles',()=>{
+ const c=setup({researchType:'Can’tDo: Only Upcoming Dates Found'});
+ const date='12/10/2026; 9:00 AM (for CASE-123)';
+ c.textBuilderState.data.multipleUpcomingDates=`Glendale Municipal Court
+${date}
+Holt
+${date}
+Court with no contact
+${date}
+Oakland Municipal - (314) 909-3003
+${date}`;
+ const standalone=c.textBuilderInfographicSources()[0];
+ const only=c.textBuilderInfographicModel(standalone,measure);
+ const outOfNetwork=c.textBuilderInfographicModel({type:'ineligible',sections:[{
+  text:'Upcoming Court Dates:\n'+standalone.sections[0].text,title:'Out of TIC Network'
+ }]},measure);
+ assert.deepEqual(only.tables,outOfNetwork.tables);
+ assert.equal(only.tables.length,1);
+ const locations=only.tables[0].boxes.filter((_,index)=>index%2===1).map(box=>box.text).join('|');
+ assert.equal(locations,'Location|Glendale Municipal Court - (314) 909-3003|Holt - (660) 446-3380|Court with no contact|Oakland Municipal - (314) 909-3003');
 });

@@ -100,3 +100,15 @@ test('Glendale, Oakland and Warson Woods use existing clerk headers and municipa
     assert.equal(groups.ineligibleJurisdictions[0].entries[0],upcoming);
   }
 });
+
+test('name-search summary uses the Holt contact only for the exact location',()=>{
+  const c = setup();
+  c.getWarrantLabelForSummary = ()=>'warrant';
+  const contact = 'HOLT ASSOCIATE CIRCUIT - (660) 446-3380';
+  for(const location of ['Holt','HOLT','Holt Municipal','Holt County','Holt Associate Circuit']){
+    const row = {location,caseNumber:'123',charge:'Example'};
+    const groups = c.buildOrderedJurisdictionGroups([row]);
+    const summary = c.buildJurisdictionSummarySections(groups.ineligibleJurisdictions).sections.join('\n');
+    assert.equal(summary.includes(contact),location==='Holt',location);
+  }
+});

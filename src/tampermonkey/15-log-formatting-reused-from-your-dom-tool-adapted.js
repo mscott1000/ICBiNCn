@@ -290,6 +290,7 @@ HANLEY HILLS (OPERATES IN ST. ANN CONSOLIDATED MUNICIPAL) - (314) 428-6811 EXT 5
 HAZELWOOD MUNICIPAL - (314) 839-2212 EXT 0
 HILLSBORO MUNICIPAL - (636) 797-5303
 HILLSDALE (OPERATES IN NORMANDY MUNICIPAL) - (314) 385-3300 EXT. 3029
+HOLT ASSOCIATE CIRCUIT - (660) 446-3380
 HUNTLEIGH MUNICIPAL - (314) 446-4248
 JACKSON COUNTY MUNICIPAL - 740-286-2718
 JEFFERSON COUNTY MUNICIPAL - TICKET FROM SHERIFF'S DEPT: (636) 797-6265; TICKET FROM ANY OTHER OFFICER: 636-797-5303
@@ -544,15 +545,17 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                                                         const looseKey = municipalityLooseKey(jurisdiction);
                                                                         const matchKey = municipalityMatchKey(jurisdiction);
                                                                         if (matchKey === 'CITY OF ST LOUIS') return 'CITY OF ST. LOUIS CIRCUIT - (314) 622-4500';
+                                                                        const holtContactKey = 'HOLT ASSOCIATE CIRCUIT';
+                                                                        if (jurisdiction === 'Holt') return MUNICIPALITY_CONTACTS.get(holtContactKey)[0].display;
                                                                         const candidateKeys = [key];
                                                                         if (!/ MUNICIPAL$/.test(key)) candidateKeys.push(`${key} MUNICIPAL`);
                                                                         if (/ MUNICIPAL$/.test(key)) candidateKeys.push(key.replace(/ MUNICIPAL$/,''));
                                                                         const pool = [];
-                                                                        for (const candidateKey of candidateKeys) {const matches = MUNICIPALITY_CONTACTS.get(candidateKey) || [];
+                                                                        for (const candidateKey of candidateKeys) {const matches = candidateKey === holtContactKey ? [] : MUNICIPALITY_CONTACTS.get(candidateKey) || [];
                                                                                                                 for (const match of matches) {if (!pool.includes(match)) pool.push(match);}}
                                                                         if (!pool.length && looseKey) {for (const entries of MUNICIPALITY_CONTACTS.values()) {for (const entry of entries) {const entryLoose = entry.looseKey || municipalityLooseKey(entry.key);
                                                                                                                                                                  const entryMatch = entry.matchKey || municipalityMatchKey(entry.key);
-                                                                                                                                                                 if (!entryLoose) continue;
+                                                                                                                                                                 if (!entryLoose || entry.key === holtContactKey) continue;
                                                                                                                                                                  if (entryLoose === looseKey || entryLoose.startsWith(`${looseKey} `) || looseKey.startsWith(`${entryLoose} `) || (matchKey && entryMatch && (entryMatch === matchKey || entryMatch.startsWith(`${matchKey} `) || matchKey.startsWith(`${entryMatch} `)))) {if (!pool.includes(entry)) pool.push(entry);}}}}
                                                                         const judgeKey = normalizeJudgeName(judgeName);
                                                                         if (!pool.length) return judgeKey && shouldIncludeJudgeDetails(jurisdiction) ? `${key} - Judge ${formatJudgeDisplayName(judgeKey)}` : key;

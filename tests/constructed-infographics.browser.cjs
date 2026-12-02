@@ -12,6 +12,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.goto('https://www.courts.mo.gov/casenet/');
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const ui=read('17-ui.js');
+ const formatting=read('15-log-formatting-reused-from-your-dom-tool-adapted.js');
  const css=ui.slice(ui.indexOf('GM_addStyle(`')+13,ui.indexOf('`);'));
  await page.setContent(`<style>${css}</style><div id="moJsonDock" class="moTextBuilderDock" style="position:static;transform:none;width:1100px;height:800px"><div id="moJsonTitle"></div><div id="moJsonContent" class="moContentStretch moTextBuilderContent" style="flex:1;min-height:0"></div></div><div id="moJsonTextBuilderPanel"><div id="moJsonTextBuilderBody"></div></div>`);
  await page.addScriptTag({content:`
@@ -20,6 +21,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const TEXT_BUILDER_STAFF=['Casey'],TEXT_BUILDER_COURTS=['Florissant','City of St. Louis Municipal'];
  function escapeHtml(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
  function GM_addStyle(css){const s=document.createElement('style');s.textContent=css;document.head.append(s);}
+ function norm(s){return String(s || '').replace(/\\s+/g,' ').trim();}
+ ${formatting.slice(formatting.indexOf('  const MUNICIPALITY_CONTACTS_RAW'))}
  function uiStatus(s){window.lastStatus=s;}function GM_setClipboard(s){window.copiedText=s;}
  ${ui.slice(ui.indexOf('const TEXT_BUILDER_MULTIPLE_REASONS_PATH'),ui.indexOf('function positionTextBuilderPanel()'))}
  ${read('17a-constructed-infographics.js')}
@@ -188,7 +191,16 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Casey');await action('confirmEligible');await action('toggleMultipleReason','Out of Network');await action('confirmMultipleReasons');
  await page.locator('[data-tb-input="multipleOutOfNetwork"]').fill('OTHER MUNICIPAL COURT\n- 777: Other case - warrant');await action('confirmMultipleReasonInput');
  assert.equal(await page.locator('.moInfographicCard').count(),1);
- assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Casey from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.');
+ assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Casey from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.\n\nIf you feel we have missed something, please share the case number(s).');
+ await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
+ await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Casey');
+ await action('chooseResearchType','Can’tDo: Only Upcoming Dates Found');
+ await page.locator('[data-tb-input="multipleUpcomingDates"]').fill('Holt\n12/10/2026; 9:00 AM (for 777)');
+ await action('confirmUpcomingDates');
+ const upcomingGraphic=page.locator('[data-info-type="ineligible"] svg');
+ assert.equal(await upcomingGraphic.locator('[data-info-table]').count(),1);
+ assert.match(await upcomingGraphic.textContent(),/Holt - \(660\) 446-3380/);
+ assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/The attached image shows what we found./);
  assert.deepEqual(errors,[]);
  console.log('Browser checks passed: embedded Inter loading, font isolation, mixed flow, grouped previews, direct step editing, fixed positions, retained drafts, JPEG/PNG encoding, JPG download, clipboard success/failure, adding steps and panel rendering.');
  } finally {await browser.close();}

@@ -18,18 +18,18 @@ test('every individual reason keeps its case input in the image and out of the o
   c.textBuilderState.data[key]=' ';assert.equal(c.textBuilderInfographicSources().length,0);
  }
 });
-test('all seven reasons share omission decisions across mixed, multiple and Walk-In flows',()=>{
+test('all eight reasons share omission decisions across mixed, multiple and Walk-In flows',()=>{
  const c=setup();
  for(const mode of ['multiple','mixed','walkin']){
   const d=c.textBuilderState.data;d.workflow=mode==='walkin'?'walkInDropIn':'postResearch';d.researchType=mode==='mixed'?'CanDo + Can’tDo':"Can'tDo: Multiple Reasons";d.eligibleCases=mode==='multiple'?'':entry;
   const reasons=vm.runInContext('TEXT_BUILDER_MULTIPLE_REASONS',c);d.multipleReasons=reasons.map(r=>r.label);
-  for(const r of reasons)d[r.key]=entry+' '+r.label;
+  for(const r of reasons)d[r.key]=r.key==='multipleUpcomingDates'?'Holt\n12/10/2026; 9:00 AM':entry+' '+r.label;
   const sources=c.textBuilderInfographicSources(),ineligible=sources.find(s=>s.type==='ineligible');
-  assert.equal(ineligible.sections.length,7);assert.equal(sources.length,mode==='multiple'?1:2);
+  assert.equal(ineligible.sections.length,8);assert.equal(sources.length,mode==='multiple'?1:2);
   const text=mode==='walkin'?c.textBuilderDropInIneligibleMessage():c.textBuilderBuildMessage();assert.ok(!text.includes('CASE-123'));assert.ok(text.includes('https://mocourts.webex.com/meet/courtney.whiteside'));
   assert.equal((text.match(/thank you for/g)||[]).length,mode==='mixed'?1:mode==='walkin'?1:0);
   d.multipleFreshStartFriday=' ';d.multipleFlorissantSeatbelt='';
-  assert.equal(c.textBuilderInfographicSources().find(s=>s.type==='ineligible').sections.length,5);
+  assert.equal(c.textBuilderInfographicSources().find(s=>s.type==='ineligible').sections.length,6);
   const without=mode==='walkin'?c.textBuilderDropInIneligibleMessage():c.textBuilderBuildMessage();assert.ok(!without.includes('webex'));assert.ok(!without.includes('seatbelt charges'));
   d.multipleReasons=[];assert.ok(!c.textBuilderInfographicSources().some(s=>s.type==='ineligible'));assert.ok(!c.textBuilderBuildMessage().includes('what we CANNOT assist with'));
  }
@@ -116,4 +116,63 @@ test('updated Fresh Start Friday body is shared and Walk-In mixed timing is remo
  assert.ok(!c.textBuilderDropInEligibleMessage(false).includes('tomorrow morning'));assert.ok(!c.textBuilderDropInEligibleMessage(false).includes('one to two weeks'));
  assert.ok(c.textBuilderDropInEligibleMessage(true).includes('We are awaiting the Judge’s decision'));
  c.textBuilderState.data.eligibleCases='';assert.ok(c.textBuilderDropInIneligibleMessage().includes('summary of what we found.'));
+});
+
+test('upcoming-only replies use the exact wording and the shared menus accept upcoming dates',()=>{
+ const c=setup();
+ const label='Only Upcoming Dates Found';
+ const action=(name,value)=>c.textBuilderMultipleReasonAction(name,value);
+ const dates='Holt\n12/10/2026; 9:00 AM (for CASE-123)';
+ const expected='This is Casey with the Tap In Center, thank you for filling out an intake form!\n\nWith the information submitted, we were only able to find cases set for an upcoming hearing. The attached image shows what we found.\n\nIf you feel we have missed something, please share the case number(s).';
+ action('chooseResearchType','Can’tDo: '+label);
+ assert.equal(c.textBuilderState.screen,'upcomingDatesInput');
+ action('confirmUpcomingDates');
+ assert.equal(c.textBuilderState.screen,'upcomingDatesInput');
+ c.textBuilderState.data.multipleUpcomingDates=dates;
+ action('confirmUpcomingDates');
+ assert.equal(c.textBuilderState.screen,'message');
+ assert.equal(c.textBuilderBuildMessage(),expected);
+ action('editCaseInformation');
+ assert.equal(c.textBuilderState.screen,'upcomingDatesInput');
+ for(const [workflow,researchType,finalScreen,eligibleCases] of [
+  ['postResearch',"Can'tDo: Multiple Reasons",'message',''],
+  ['postResearch','CanDo + Can’tDo','address',entry],
+  ['walkInDropIn','Walk-In Client','message',''],
+ ]){
+  Object.assign(c.textBuilderState.data,{workflow,researchType,eligibleCases,multipleReasons:[]});
+  action('toggleMultipleReason',label);
+  action('confirmMultipleReasons');
+  assert.equal(c.textBuilderSelectedReasons()[0].key,'multipleUpcomingDates');
+  action('confirmMultipleReasonInput');
+  assert.equal(c.textBuilderState.screen,finalScreen);
+  const image=c.textBuilderInfographicSources().find(source=>source.type==='ineligible');
+  assert.equal(image.sections[0].upcomingOnly,true);
+  if(!eligibleCases) assert.equal(c.textBuilderBuildMessage(),expected);
+  else assert.ok(!c.textBuilderBuildMessage().includes('we were only able to find'));
+ }
+});
+
+test('constructed texts end with the case-number closing exactly once',()=>{
+ const c=setup();
+ const data=c.textBuilderState.data;
+ const closing='If you feel we have missed something, please share the case number(s).';
+ const check=text=>{
+  assert.ok(text.endsWith(closing));
+  assert.equal(text.split(closing).length,2);
+ };
+ for(const input of [
+  {workflow:'initial'},
+  {workflow:'postResearch',researchType:'Nothing Found'},
+  {workflow:'postResearch',researchType:'Can’tDo: Out of Network',ineligibleCases:entry},
+  {workflow:'postResearch',researchType:'CanDo: Everything',eligibleCases:entry},
+  {workflow:'followUpReady',followUpDay:'Today is Monday'},
+  {workflow:'followUpNewCourtDate',newCourtDate:'December 10'},
+  {workflow:'legalAidResources',legalAidResource:'Spongey - expungement tool'},
+ ]){
+  Object.assign(data,input);
+  check(c.textBuilderBuildMessage());
+ }
+ Object.assign(data,{workflow:'walkInDropIn',researchType:'Walk-In Client',multipleReasons:['Repeat Attempt'],multipleRepeatAttempt:entry});
+ check(c.textBuilderDropInEligibleMessage(false));
+ check(c.textBuilderDropInIneligibleMessage());
 });
