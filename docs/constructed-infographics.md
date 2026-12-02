@@ -5,7 +5,7 @@ Text Builder's Constructed Message screen displays editable infographics beside 
 - **CanDo: Everything:** eligible infographic.
 - **CanDo + Can’tDo:** eligible and ineligible infographics. After the eligible summary, select one or more reasons and enter each reason's summary. Confirm each entry, then complete Address as before.
 - **Can'tDo: Multiple Reasons:** ineligible infographic with the selected reason subsections.
-- **Individual Can'tDo paths:** ineligible infographic for that reason.
+- **Individual Can'tDo paths:** ineligible infographic for that reason. **Only Upcoming Dates Found** is available as an individual path and in the shared reason picker. Paste the upcoming-date section from Summary, with or without the section heading.
 
 The eligible image contains “Cases we CAN request” and “Next Steps for TIC.” Court headings come from the entered Summary; multiple courts retain their grouping. The ineligible image contains “Cases we CANNOT request” and “Next Steps for You,” with reason headings in this order:
 
@@ -32,7 +32,7 @@ Fresh Start Friday inputs use the fixed, centered two-line subsection heading ab
 
 ### Upcoming Court Dates
 
-In an ineligible summary, a line beginning `Upcoming Court Dates:` starts a separate subsection titled **Upcoming Court Dates**. Its white table has **Court Date** and **Location** columns. Each location line applies to subsequent `MM/DD/YYYY; time (for case numbers)` lines until the next location. Multiple dates produce separate rows repeating the location. Date/time/case strings are copied intact and may wrap in their cells; they do not use case-description truncation. Upcoming-date content is excluded from the ordinary case tables. When multiple reason inputs contain upcoming dates, their date rows appear in one subsection after the reason sections.
+In an ineligible summary, a line beginning `Upcoming Court Dates:` starts a separate subsection titled **Upcoming Court Dates**. Its white table has **Court Date** and **Location** columns. Each location line applies to subsequent `MM/DD/YYYY; time (for case numbers)` lines until the next location. Multiple dates produce separate rows repeating the location. The location retains the title entered by staff and shows the court contact number when the lookup finds one. Date/time/case strings are copied intact and may wrap in their cells; they do not use case-description truncation. Upcoming-date content is excluded from the ordinary case tables. When multiple reason inputs contain upcoming dates, their date rows appear in one subsection after the reason sections.
 
 ## Editing and exporting
 

@@ -2885,6 +2885,7 @@ HANLEY HILLS (OPERATES IN ST. ANN CONSOLIDATED MUNICIPAL) - (314) 428-6811 EXT 5
 HAZELWOOD MUNICIPAL - (314) 839-2212 EXT 0
 HILLSBORO MUNICIPAL - (636) 797-5303
 HILLSDALE (OPERATES IN NORMANDY MUNICIPAL) - (314) 385-3300 EXT. 3029
+HOLT ASSOCIATE CIRCUIT - (660) 446-3380
 HUNTLEIGH MUNICIPAL - (314) 446-4248
 JACKSON COUNTY MUNICIPAL - 740-286-2718
 JEFFERSON COUNTY MUNICIPAL - TICKET FROM SHERIFF'S DEPT: (636) 797-6265; TICKET FROM ANY OTHER OFFICER: 636-797-5303
@@ -3139,15 +3140,17 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                                                         const looseKey = municipalityLooseKey(jurisdiction);
                                                                         const matchKey = municipalityMatchKey(jurisdiction);
                                                                         if (matchKey === 'CITY OF ST LOUIS') return 'CITY OF ST. LOUIS CIRCUIT - (314) 622-4500';
+                                                                        const holtContactKey = 'HOLT ASSOCIATE CIRCUIT';
+                                                                        if (jurisdiction === 'Holt') return MUNICIPALITY_CONTACTS.get(holtContactKey)[0].display;
                                                                         const candidateKeys = [key];
                                                                         if (!/ MUNICIPAL$/.test(key)) candidateKeys.push(`${key} MUNICIPAL`);
                                                                         if (/ MUNICIPAL$/.test(key)) candidateKeys.push(key.replace(/ MUNICIPAL$/,''));
                                                                         const pool = [];
-                                                                        for (const candidateKey of candidateKeys) {const matches = MUNICIPALITY_CONTACTS.get(candidateKey) || [];
+                                                                        for (const candidateKey of candidateKeys) {const matches = candidateKey === holtContactKey ? [] : MUNICIPALITY_CONTACTS.get(candidateKey) || [];
                                                                                                                 for (const match of matches) {if (!pool.includes(match)) pool.push(match);}}
                                                                         if (!pool.length && looseKey) {for (const entries of MUNICIPALITY_CONTACTS.values()) {for (const entry of entries) {const entryLoose = entry.looseKey || municipalityLooseKey(entry.key);
                                                                                                                                                                  const entryMatch = entry.matchKey || municipalityMatchKey(entry.key);
-                                                                                                                                                                 if (!entryLoose) continue;
+                                                                                                                                                                 if (!entryLoose || entry.key === holtContactKey) continue;
                                                                                                                                                                  if (entryLoose === looseKey || entryLoose.startsWith(`${looseKey} `) || looseKey.startsWith(`${entryLoose} `) || (matchKey && entryMatch && (entryMatch === matchKey || entryMatch.startsWith(`${matchKey} `) || matchKey.startsWith(`${entryMatch} `)))) {if (!pool.includes(entry)) pool.push(entry);}}}}
                                                                         const judgeKey = normalizeJudgeName(judgeName);
                                                                         if (!pool.length) return judgeKey && shouldIncludeJudgeDetails(jurisdiction) ? `${key} - Judge ${formatJudgeDisplayName(judgeKey)}` : key;
@@ -4349,6 +4352,25 @@ const TEXT_BUILDER_LEGAL_AID_OPTIONS = {
 const TEXT_BUILDER_LEGAL_AID_CATEGORIES = Object.keys(TEXT_BUILDER_LEGAL_AID_OPTIONS);
 
 const TEXT_BUILDER_MULTIPLE_REASONS_PATH = "Can'tDo: Multiple Reasons";
+const TEXT_BUILDER_UPCOMING_REASON = 'Only Upcoming Dates Found';
+const TEXT_BUILDER_UPCOMING_PATH = 'Can’tDo: '+TEXT_BUILDER_UPCOMING_REASON;
+const TEXT_BUILDER_UPCOMING_PLACEHOLDER = 'Paste upcoming court dates from Summary, including the court locations.';
+const TEXT_BUILDER_CASE_NUMBER_CLOSING = 'If you feel we have missed something, please share the case number(s).';
+
+function textBuilderWithCaseNumberClosing(message) {
+  return message && !message.trimEnd().endsWith(TEXT_BUILDER_CASE_NUMBER_CLOSING)
+    ? message.trimEnd()+'\n\n'+TEXT_BUILDER_CASE_NUMBER_CLOSING
+    : message;
+}
+
+function textBuilderUpcomingOnlyMessage() {
+  return textBuilderWithCaseNumberClosing(`This is ${textBuilderState.data.staff} with the Tap In Center, thank you for filling out an intake form!\n\nWith the information submitted, we were only able to find cases set for an upcoming hearing. The attached image shows what we found.`);
+}
+function textBuilderHasOnlyUpcomingReason() {
+  const reasons = textBuilderPopulatedReasons();
+  return !textBuilderHasEligible() && reasons.length === 1 && reasons[0].label === TEXT_BUILDER_UPCOMING_REASON;
+}
+
 const TEXT_BUILDER_MULTIPLE_REASONS = [
   {label:'Private Attorney',key:'multiplePrivateAttorney',placeholder:'Enter summary of cases in eligible courts, with private attorney'},
   {label:'Out of Network',key:'multipleOutOfNetwork',placeholder:'Enter summary of ineligible cases'},
@@ -4356,7 +4378,8 @@ const TEXT_BUILDER_MULTIPLE_REASONS = [
   {label:'Fresh Start Friday',key:'multipleFreshStartFriday',placeholder:'Enter summary of Fresh Start Friday cases'},
   {label:'Initial Warrant',key:'multipleInitialWarrant',placeholder:"Enter summary of case(s) in 'initial warrant' status"},
   {label:'Recent FTA',key:'multipleRecentFta',placeholder:'Enter summary of cases with a recent Failure to Appear'},
-  {label:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt',placeholder:'Enter case summary for the Florissant seatbelt charge(s)'}
+  {label:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt',placeholder:'Enter case summary for the Florissant seatbelt charge(s)'},
+  {label:TEXT_BUILDER_UPCOMING_REASON,key:'multipleUpcomingDates',placeholder:TEXT_BUILDER_UPCOMING_PLACEHOLDER}
 ];
 const TEXT_BUILDER_MULTIPLE_OUTPUT_ORDER = ['Repeat Attempt','Initial Warrant','Private Attorney','Fresh Start Friday','Recent FTA','Out of Network','Florissant Seatbelt'];
 function textBuilderFreshStartFridaysBody() {return `I saw you mentioned St. Louis County. We found a warrant in the St. Louis County MUNICIPAL Court, which has a warrant program called 'Fresh Start Friday':
@@ -4408,6 +4431,7 @@ function textBuilderOutputAction(action,value) {
   if (action === 'resetMessage') {if (d.messageDrafts) delete d.messageDrafts[value];renderTextBuilder();return true;}
   if (action === 'editCaseInformation') {
     if (d.workflow === 'walkInDropIn' || ['CanDo: Everything','CanDo + Can’tDo'].includes(d.researchType)) textBuilderSet('eligibleDropin');
+    else if (d.researchType === TEXT_BUILDER_UPCOMING_PATH) textBuilderSet('upcomingDatesInput');
     else if (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH) textBuilderSet('multipleReasons');
     else textBuilderSet(d.researchType === 'Can’tDo: Private Attorney' ? 'privateAttorneyDropin' : 'ineligibleDropin');
     return true;
@@ -4432,6 +4456,15 @@ function textBuilderOutputAction(action,value) {
 }
 function textBuilderMultipleReasonAction(action,value) {
   if (textBuilderOutputAction(action,value)) return true;
+  if (action === 'chooseResearchType' && value === TEXT_BUILDER_UPCOMING_PATH) {
+    textBuilderSet('upcomingDatesInput',{researchType:value});
+    return true;
+  }
+  if (action === 'confirmUpcomingDates') {
+    if (!textBuilderInfographicSplitUpcoming(textBuilderState.data.multipleUpcomingDates,true).dates.length) uiStatus('Enter at least one upcoming court date from Summary.');
+    else textBuilderSet('message');
+    return true;
+  }
   if (action === 'chooseResearchType' && value === TEXT_BUILDER_MULTIPLE_REASONS_PATH) {
     textBuilderSet('multipleReasons',{researchType:value,multipleReasons:[]});
     return true;
@@ -4454,7 +4487,13 @@ function textBuilderMultipleReasonAction(action,value) {
     return true;
   }
   if (action === 'confirmMultipleReasonInput') {
-    const index = textBuilderState.data.multipleReasonIndex + 1;
+    const d = textBuilderState.data;
+    const reason = textBuilderSelectedReasons()[d.multipleReasonIndex];
+    if (reason?.label === TEXT_BUILDER_UPCOMING_REASON && String(d[reason.key] || '').trim() && !textBuilderInfographicSplitUpcoming(d[reason.key],true).dates.length) {
+      uiStatus('Enter at least one upcoming court date from Summary.');
+      return true;
+    }
+    const index = d.multipleReasonIndex + 1;
     if (index < textBuilderSelectedReasons().length) textBuilderSet('multipleReasonInput',{multipleReasonIndex:index});
     else if (textBuilderState.data.researchType === 'CanDo + Can’tDo' && textBuilderState.data.workflow !== 'walkInDropIn') textBuilderSet('address',{multipleReasonIndex:index});
     else textBuilderSet('message',{multipleReasonIndex:index});
@@ -4487,7 +4526,7 @@ function textBuilderBack() {const prev = textBuilderState.history.pop();
                             else {textBuilderState.screen = prev.screen;
                                   textBuilderState.data = prev.data;}
                             renderTextBuilder();}
-function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',newCourtDateSeatbelt:'New Court Date, Seatbelt?',newCourtDateSeatbeltInput:'Seatbelt',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
+function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',upcomingDatesInput:TEXT_BUILDER_UPCOMING_REASON,eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',newCourtDateSeatbelt:'New Court Date, Seatbelt?',newCourtDateSeatbeltInput:'Seatbelt',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
                                   const suffix = map[textBuilderState.screen];
                                   return suffix ? `Text Builder - ${suffix}` : 'Text Builder';}
 function textBuilderOptionBlockClass(title,centered) {if (centered) return ' moTextBuilderRootBlock';
@@ -4550,18 +4589,21 @@ function textBuilderEligibleIntro() {
     : `Hello, this is ${d.staff} with the Tap In Center, thank you for submitting an intake form! We found warrants in the ${textBuilderList(labels)} Courts. These Courts are partnered with us, so we CAN request a recall for the cases listed in the attached image.`;
 }
 function textBuilderDropInIneligibleMessage() {
+  if (textBuilderHasOnlyUpcomingReason()) return textBuilderUpcomingOnlyMessage();
   const intro = `This is ${textBuilderState.data.staff} from Tap In, thank you for speaking with me today.`;
-  return [intro+(textBuilderHasIneligible() ? (textBuilderHasEligible() ? ' The attached image is a summary of the cases we found.' : ' The attached image is a summary of what we found.') : ''),textBuilderReasonExplanations(),'If you have questions about the summary, feel free to text/call us.'].filter(Boolean).join('\n\n');
+  return textBuilderWithCaseNumberClosing([intro+(textBuilderHasIneligible() ? (textBuilderHasEligible() ? ' The attached image is a summary of the cases we found.' : ' The attached image is a summary of what we found.') : ''),textBuilderReasonExplanations(),'If you have questions about the summary, feel free to text/call us.'].filter(Boolean).join('\n\n'));
 }
 function textBuilderDropInEligibleMessage(includeStaffIntro) {
   const intro = includeStaffIntro ? `This is ${textBuilderState.data.staff}, thank you for speaking with me today. The attached image is a summary of the request we are submitting on your behalf.` : 'The attached image contains a summary of the request we are submitting on your behalf.';
-  return `${intro}${includeStaffIntro ? '\n\nWe are awaiting the Judge’s decision, which typically takes one to two weeks.' : ''}\n\nThe Court will send mail to the address provided, and we will update you from this phone number when we hear from the clerk. Feel free to text back with questions!`;
+  return textBuilderWithCaseNumberClosing(`${intro}${includeStaffIntro ? '\n\nWe are awaiting the Judge’s decision, which typically takes one to two weeks.' : ''}\n\nThe Court will send mail to the address provided, and we will update you from this phone number when we hear from the clerk. Feel free to text back with questions!`);
 }
 function textBuilderFollowUpNewCourtDateMessage() {const d = textBuilderState.data;
                                                    const labels = (d.courts || []).map(textBuilderCourtLabel);
                                                    const courtText = labels.length <= 1 ? `The ${labels[0] || ''} Court has agreed to recall the warrant` : `The ${textBuilderList(labels)} Courts have agreed to recall the warrants`;
                                                    return `Hello, this is ${d.staff} with the Tap In Center - good news! ${courtText} and you have a NEW COURT DATE:\n\n${d.newCourtDate || ''}\n\nYou MUST appear in-person or a warrant will be issued. The Tap In Center is only able to request this recall ONCE PER CASE.${(d.courts || []).includes('Florissant') ? textBuilderOptionalBlock(d.newCourtDateSeatbeltSummary,(summary) => `\n\nAs a reminder, the seatbelt case is still active:\n\n${summary}\n\nYou can address this by phone or in-person with the Florissant clerk. It is now the only remaining warrant in Florissant, and they can provide options for you.`) : ''}`;}
-function textBuilderBuildMessage() {const d = textBuilderState.data;
+function textBuilderBuildMessage() {return textBuilderWithCaseNumberClosing(textBuilderMessageBody());}
+function textBuilderMessageBody() {const d = textBuilderState.data;
+                                    if (d.researchType === TEXT_BUILDER_UPCOMING_PATH || (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH && textBuilderHasOnlyUpcomingReason())) return textBuilderUpcomingOnlyMessage();
                                     if (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH) return textBuilderMultipleReasonsMessage();
                                     if (d.workflow === 'followUpReady' && d.followUpDay === 'Today is Monday') return `Thank you, we should have everything we need. You do NOT need to come in-person to the Tap In Center program tomorrow evening - though you are always welcome.\n\nWe will be in touch when we hear from our Court partners, and if the request is granted the Court will mail you a new summons with your court date information. It usually takes the Court one to two weeks to process our requests.`;
                                     if (d.workflow === 'followUpReady' && d.followUpDay === 'Today is Tuesday') return `Thank you, we should have everything we need. You do NOT need to come in-person to the Tap In Center program this evening - though you are always welcome.\n\nWe will be in touch when we hear from our Court partners, and if the request is granted the Court will mail you a new summons with your court date information. It usually takes the Court one to two weeks to process our requests.`;
@@ -4638,10 +4680,11 @@ function renderTextBuilder() {const dockTitle = dock.querySelector('#moJsonTitle
                               const s = textBuilderState.screen;
                               if (s === 'root') html = textBuilderOptions('', ['Initial Text','Post-Research Reply','Follow-Up','Walk-In Client','Legal Aid Resources'],'chooseRoot',false,true);
                               else if (s === 'staff') html = textBuilderOptions('Tap In Staff',TEXT_BUILDER_STAFF,'chooseStaff',false) + textBuilderActions();
-                              else if (s === 'researchType') html = textBuilderOptions('Post-Research Reply',['CanDo: Everything','CanDo + Can’tDo',TEXT_BUILDER_MULTIPLE_REASONS_PATH,'Can’tDo: Private Attorney','Can’tDo: Out of Network','Can’tDo: Repeat Attempt','Can’tDo: Fresh Start Friday','Can’tDo: Initial Warrant','Can’tDo: Recent FTA, Not a Warrant Yet','Nothing Found'],'chooseResearchType',false,false,true) + textBuilderActions();
+                              else if (s === 'researchType') html = textBuilderOptions('Post-Research Reply',['CanDo: Everything','CanDo + Can’tDo',TEXT_BUILDER_MULTIPLE_REASONS_PATH,'Can’tDo: Private Attorney','Can’tDo: Out of Network','Can’tDo: Repeat Attempt','Can’tDo: Fresh Start Friday','Can’tDo: Initial Warrant','Can’tDo: Recent FTA, Not a Warrant Yet',TEXT_BUILDER_UPCOMING_PATH,'Nothing Found'],'chooseResearchType',false,false,true) + textBuilderActions();
                               else if (s === 'multipleReasons') html = textBuilderOptions("Can'tDo Reason(s)",TEXT_BUILDER_MULTIPLE_REASONS.map(reason => reason.label),'toggleMultipleReason',true,false,true) + textBuilderActions('confirmMultipleReasons');
                               else if (s === 'multipleReasonInput') {const reason = textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex];
                                 html = `<div class="moBlock moTextBuilderReasonHeader"><h3>${escapeHtml(reason.label)}</h3></div>` + textBuilderTextarea(reason.label,reason.placeholder,'confirmMultipleReasonInput',reason.key);}
+                              else if (s === 'upcomingDatesInput') html = textBuilderTextarea(TEXT_BUILDER_UPCOMING_REASON,TEXT_BUILDER_UPCOMING_PLACEHOLDER,'confirmUpcomingDates','multipleUpcomingDates');
                               else if (s === 'eligibleDropin') html = textBuilderTextarea('Eligible Cases Drop-In','Enter summary of eligible cases','confirmEligible','eligibleCases');
                               else if (s === 'ineligibleDropin') html = textBuilderTextarea('Ineligible Cases Drop-In',textBuilderState.data.ineligiblePlaceholder || 'Enter summary of ineligible cases','confirmIneligible','ineligibleCases');
                               else if (s === 'privateAttorneyDropin') html = textBuilderTextarea('Ineligible Cases Drop-In','Enter summary of cases in eligible courts, with private attorney','confirmPrivateAttorney','privateAttorneyCases');
@@ -4924,7 +4967,8 @@ function textBuilderInfographicReasons() {
     {label:'Fresh Start Friday',title:'St. Louis County Municipal Court\n| Fresh Start Fridays - (314) 615-8760 |',fixedCourtHeader:true,path:'Can’tDo: Fresh Start Friday',key:'multipleFreshStartFriday'},
     {label:'Recent FTA',title:'Recent FTA, Not a Warrant Yet',path:'Can’tDo: Recent FTA, Not a Warrant Yet',key:'multipleRecentFta'},
     {label:'Out of Network',title:'Out of TIC Network',path:'Can’tDo: Out of Network',key:'multipleOutOfNetwork'},
-    {label:'Florissant Seatbelt',title:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt'}
+    {label:'Florissant Seatbelt',title:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt'},
+    {label:'Only Upcoming Dates Found',path:'Can’tDo: Only Upcoming Dates Found',key:'multipleUpcomingDates',upcomingOnly:true}
   ];
 }
 function textBuilderInfographicSources() {
@@ -4937,13 +4981,13 @@ function textBuilderInfographicSources() {
   if ((mixed || walkIn || d.researchType === 'CanDo: Everything') && String(d.eligibleCases || '').trim()) sources.push({type:'eligible',sections:[{text:d.eligibleCases}]});
   const reasons = textBuilderInfographicReasons();
   if (multiple) {
-    const sections = reasons.filter(r => (d.multipleReasons || []).includes(r.label) && String(d[r.key] || '').trim()).map(r => ({title:r.title,text:d[r.key],fixedCourtHeader:Boolean(r.fixedCourtHeader)}));
+    const sections = reasons.filter(r => (d.multipleReasons || []).includes(r.label) && String(d[r.key] || '').trim()).map(r => ({title:r.title,text:d[r.key],fixedCourtHeader:Boolean(r.fixedCourtHeader),...(r.upcomingOnly ? {upcomingOnly:true} : {})}));
     if (sections.length) sources.push({type:'ineligible',sections});
   } else {
     const reason = reasons.find(r => r.path && r.path === d.researchType);
     if (reason) {
-      const text = reason.label === 'Private Attorney' ? d.privateAttorneyCases : d.ineligibleCases;
-      if (String(text || '').trim()) sources.push({type:'ineligible',sections:[{title:reason.title,text,fixedCourtHeader:Boolean(reason.fixedCourtHeader)}]});
+      const text = reason.upcomingOnly ? d[reason.key] : reason.label === 'Private Attorney' ? d.privateAttorneyCases : d.ineligibleCases;
+      if (String(text || '').trim()) sources.push({type:'ineligible',sections:[{title:reason.title,text,fixedCourtHeader:Boolean(reason.fixedCourtHeader),...(reason.upcomingOnly ? {upcomingOnly:true} : {})}]});
     }
   }
   return sources;
@@ -4985,12 +5029,19 @@ function textBuilderInfographicCourtGroups(text) {
   }
   return groups;
 }
-function textBuilderInfographicSplitUpcoming(text) {
+function textBuilderUpcomingLocation(location) {
+  const phonePattern = /(?:\(\d{3}\)\s*|\b\d{3}[-. ])\d{3}[-. ]\d{4}(?:\s*(?:ext\.?|x)\s*\d+)?/i;
+  if (!location || phonePattern.test(location)) return location;
+  const [title,...notes] = location.split('\n');
+  const phone = getMunicipalityHeaderForSummary(title).match(phonePattern)?.[0];
+  return [phone ? `${title} - ${phone}` : title,...notes].join('\n');
+}
+function textBuilderInfographicSplitUpcoming(text,upcomingOnly = false) {
   const lines = String(text || '').split(/\r?\n/);
   const index = lines.findIndex(line => /^\s*Upcoming Court Dates:/i.test(line));
-  if (index < 0) return {cases:String(text || ''),dates:[],hasUpcoming:false};
-  const remainder = lines[index].replace(/^\s*Upcoming Court Dates:/i,'').trim();
-  const dateLines = [remainder,...lines.slice(index+1)].map(line => line.trim()).filter(line => line && !/^(?:-\s*){3,}$/.test(line));
+  if (index < 0 && !upcomingOnly) return {cases:String(text || ''),dates:[],hasUpcoming:false};
+  const upcomingLines = index < 0 ? lines : [lines[index].replace(/^\s*Upcoming Court Dates:/i,''),...lines.slice(index+1)];
+  const dateLines = upcomingLines.map(line => line.trim()).filter(line => line && !/^(?:-\s*){3,}$/.test(line));
   let location = '';
   const dates = [];
   for (const line of dateLines) {
@@ -4998,7 +5049,7 @@ function textBuilderInfographicSplitUpcoming(text) {
     else if (line.startsWith('|')) location += (location ? '\n' : '')+line;
     else location = line;
   }
-  return {cases:lines.slice(0,index).join('\n'),dates,hasUpcoming:true};
+  return {cases:upcomingOnly ? '' : lines.slice(0,index).join('\n'),dates,hasUpcoming:true};
 }
 function textBuilderInfographicFitLine(text,width,size,bold,measure) {
   const value = String(text).replace(/\s+/g,' ').trim();
@@ -5058,7 +5109,7 @@ function textBuilderInfographicModel(source,measure) {
   const upcoming = [];
   let hasUpcoming = false;
   for (const [index,section] of source.sections.entries()) {
-    const summary = source.type === 'ineligible' ? textBuilderInfographicSplitUpcoming(section.text) : {cases:section.text,dates:[]};
+    const summary = source.type === 'ineligible' ? textBuilderInfographicSplitUpcoming(section.text,section.upcomingOnly) : {cases:section.text,dates:[]};
     upcoming.push(...summary.dates);hasUpcoming ||= Boolean(summary.hasUpcoming);
     if (!String(summary.cases || '').trim()) continue;
     if (index > 0) {model.sectionRules.push(y);y += 44;}
@@ -5085,7 +5136,7 @@ function textBuilderInfographicModel(source,measure) {
   if (hasUpcoming) {
     model.sectionRules.push(y);y += 44;
     add('Upcoming Court Dates',36,true,'subheading');
-    const table = textBuilderInfographicTable(upcoming,y,measure,model.boxes.length,'upcoming');
+    const table = textBuilderInfographicTable(upcoming.map(row => ({...row,location:textBuilderUpcomingLocation(row.location)})),y,measure,model.boxes.length,'upcoming');
     model.tables.push(table);model.boxes.push(...table.boxes);y += table.height+24;
   }
   model.caseBottom = Math.max(620,y + 42);

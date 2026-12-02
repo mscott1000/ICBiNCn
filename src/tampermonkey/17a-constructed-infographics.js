@@ -24,7 +24,8 @@ function textBuilderInfographicReasons() {
     {label:'Fresh Start Friday',title:'St. Louis County Municipal Court\n| Fresh Start Fridays - (314) 615-8760 |',fixedCourtHeader:true,path:'Can’tDo: Fresh Start Friday',key:'multipleFreshStartFriday'},
     {label:'Recent FTA',title:'Recent FTA, Not a Warrant Yet',path:'Can’tDo: Recent FTA, Not a Warrant Yet',key:'multipleRecentFta'},
     {label:'Out of Network',title:'Out of TIC Network',path:'Can’tDo: Out of Network',key:'multipleOutOfNetwork'},
-    {label:'Florissant Seatbelt',title:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt'}
+    {label:'Florissant Seatbelt',title:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt'},
+    {label:'Only Upcoming Dates Found',path:'Can’tDo: Only Upcoming Dates Found',key:'multipleUpcomingDates',upcomingOnly:true}
   ];
 }
 function textBuilderInfographicSources() {
@@ -37,13 +38,13 @@ function textBuilderInfographicSources() {
   if ((mixed || walkIn || d.researchType === 'CanDo: Everything') && String(d.eligibleCases || '').trim()) sources.push({type:'eligible',sections:[{text:d.eligibleCases}]});
   const reasons = textBuilderInfographicReasons();
   if (multiple) {
-    const sections = reasons.filter(r => (d.multipleReasons || []).includes(r.label) && String(d[r.key] || '').trim()).map(r => ({title:r.title,text:d[r.key],fixedCourtHeader:Boolean(r.fixedCourtHeader)}));
+    const sections = reasons.filter(r => (d.multipleReasons || []).includes(r.label) && String(d[r.key] || '').trim()).map(r => ({title:r.title,text:d[r.key],fixedCourtHeader:Boolean(r.fixedCourtHeader),...(r.upcomingOnly ? {upcomingOnly:true} : {})}));
     if (sections.length) sources.push({type:'ineligible',sections});
   } else {
     const reason = reasons.find(r => r.path && r.path === d.researchType);
     if (reason) {
-      const text = reason.label === 'Private Attorney' ? d.privateAttorneyCases : d.ineligibleCases;
-      if (String(text || '').trim()) sources.push({type:'ineligible',sections:[{title:reason.title,text,fixedCourtHeader:Boolean(reason.fixedCourtHeader)}]});
+      const text = reason.upcomingOnly ? d[reason.key] : reason.label === 'Private Attorney' ? d.privateAttorneyCases : d.ineligibleCases;
+      if (String(text || '').trim()) sources.push({type:'ineligible',sections:[{title:reason.title,text,fixedCourtHeader:Boolean(reason.fixedCourtHeader),...(reason.upcomingOnly ? {upcomingOnly:true} : {})}]});
     }
   }
   return sources;
@@ -85,12 +86,19 @@ function textBuilderInfographicCourtGroups(text) {
   }
   return groups;
 }
-function textBuilderInfographicSplitUpcoming(text) {
+function textBuilderUpcomingLocation(location) {
+  const phonePattern = /(?:\(\d{3}\)\s*|\b\d{3}[-. ])\d{3}[-. ]\d{4}(?:\s*(?:ext\.?|x)\s*\d+)?/i;
+  if (!location || phonePattern.test(location)) return location;
+  const [title,...notes] = location.split('\n');
+  const phone = getMunicipalityHeaderForSummary(title).match(phonePattern)?.[0];
+  return [phone ? `${title} - ${phone}` : title,...notes].join('\n');
+}
+function textBuilderInfographicSplitUpcoming(text,upcomingOnly = false) {
   const lines = String(text || '').split(/\r?\n/);
   const index = lines.findIndex(line => /^\s*Upcoming Court Dates:/i.test(line));
-  if (index < 0) return {cases:String(text || ''),dates:[],hasUpcoming:false};
-  const remainder = lines[index].replace(/^\s*Upcoming Court Dates:/i,'').trim();
-  const dateLines = [remainder,...lines.slice(index+1)].map(line => line.trim()).filter(line => line && !/^(?:-\s*){3,}$/.test(line));
+  if (index < 0 && !upcomingOnly) return {cases:String(text || ''),dates:[],hasUpcoming:false};
+  const upcomingLines = index < 0 ? lines : [lines[index].replace(/^\s*Upcoming Court Dates:/i,''),...lines.slice(index+1)];
+  const dateLines = upcomingLines.map(line => line.trim()).filter(line => line && !/^(?:-\s*){3,}$/.test(line));
   let location = '';
   const dates = [];
   for (const line of dateLines) {
@@ -98,7 +106,7 @@ function textBuilderInfographicSplitUpcoming(text) {
     else if (line.startsWith('|')) location += (location ? '\n' : '')+line;
     else location = line;
   }
-  return {cases:lines.slice(0,index).join('\n'),dates,hasUpcoming:true};
+  return {cases:upcomingOnly ? '' : lines.slice(0,index).join('\n'),dates,hasUpcoming:true};
 }
 function textBuilderInfographicFitLine(text,width,size,bold,measure) {
   const value = String(text).replace(/\s+/g,' ').trim();
@@ -158,7 +166,7 @@ function textBuilderInfographicModel(source,measure) {
   const upcoming = [];
   let hasUpcoming = false;
   for (const [index,section] of source.sections.entries()) {
-    const summary = source.type === 'ineligible' ? textBuilderInfographicSplitUpcoming(section.text) : {cases:section.text,dates:[]};
+    const summary = source.type === 'ineligible' ? textBuilderInfographicSplitUpcoming(section.text,section.upcomingOnly) : {cases:section.text,dates:[]};
     upcoming.push(...summary.dates);hasUpcoming ||= Boolean(summary.hasUpcoming);
     if (!String(summary.cases || '').trim()) continue;
     if (index > 0) {model.sectionRules.push(y);y += 44;}
@@ -185,7 +193,7 @@ function textBuilderInfographicModel(source,measure) {
   if (hasUpcoming) {
     model.sectionRules.push(y);y += 44;
     add('Upcoming Court Dates',36,true,'subheading');
-    const table = textBuilderInfographicTable(upcoming,y,measure,model.boxes.length,'upcoming');
+    const table = textBuilderInfographicTable(upcoming.map(row => ({...row,location:textBuilderUpcomingLocation(row.location)})),y,measure,model.boxes.length,'upcoming');
     model.tables.push(table);model.boxes.push(...table.boxes);y += table.height+24;
   }
   model.caseBottom = Math.max(620,y + 42);
