@@ -39,10 +39,14 @@ test('Text Builder uses short option names and municipal labels in constructed m
   assert.equal(vm.runInContext("TEXT_BUILDER_COURTS.includes('Clayton')",c),true);
   assert.equal(c.textBuilderCourtLabel('Clayton'),'Clayton Municipal');
   for(const name of ['Creve Coeur','Ferguson']){assert.equal(vm.runInContext('TEXT_BUILDER_COURTS',c).includes(name),true);assert.equal(c.textBuilderCourtLabel(name),name+' Municipal');}
-  assert.match(c.textBuilderBuildMessage(),/\nClayton\nCreve Coeur\nFerguson\nFlorissant\n/);
+  assert.match(c.textBuilderBuildMessage(),/\nClayton\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nKirkwood\nLakeshire\nManchester\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
   data.workflow = 'postResearch';
   data.researchType = 'Can’tDo: Out of Network';
-  assert.match(c.textBuilderBuildMessage(),/\nClayton\nCreve Coeur\nFerguson\nFlorissant\n/);
+  assert.match(c.textBuilderBuildMessage(),/\nClayton\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nKirkwood\nLakeshire\nManchester\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
+  for (const name of ['Glendale', 'Oakland', 'Warson Woods']) {
+    assert.equal(vm.runInContext('TEXT_BUILDER_COURTS',c).includes(name),true);
+    assert.equal(c.textBuilderCourtLabel(name),name+' Municipal');
+  }
   data.workflow = 'followUpNewCourtDate';
   assert.match(c.textBuilderBuildMessage(),/The Clayton Municipal Court has agreed to recall the warrant/);
 });
@@ -75,4 +79,24 @@ test('Creve Coeur and Ferguson follow standard municipal eligibility and upcomin
   assert.equal(groups.eligibleJurisdictions[0].entries[0],warrant);
   assert.equal(groups.ineligibleJurisdictions[0].entries[0],upcoming);
  }
+});
+
+test('Glendale, Oakland and Warson Woods use existing clerk headers and municipal eligibility rules',()=>{
+  const c = setup();
+  c.getWarrantLabelForSummary = ()=>'warrant';
+  for (const [name, header] of [
+    ['Glendale', 'GLENDALE MUNICIPAL - (314) 909-3003'],
+    ['Oakland', 'OAKLAND (OPERATES IN GLENDALE MUNICIPAL) - (314) 909-3003'],
+    ['Warson Woods', 'WARSON WOODS (OPERATES IN GLENDALE MUNICIPAL) - (314) 909-3003'],
+  ]) {
+    const court = name+' Municipal';
+    assert.equal(c.isEligibleSummaryJurisdiction(court),true);
+    assert.equal(c.isEligibleSummaryJurisdiction(court+' Court'),true);
+    assert.equal(c.getMunicipalityHeaderForSummary(court),header);
+    const warrant = {location:court,caseNumber:'123',charge:'Example'};
+    const upcoming = {...warrant,caseNumber:'456',nextDocketDate:'12/01/2026'};
+    const groups = c.buildOrderedJurisdictionGroups([warrant,upcoming]);
+    assert.equal(groups.eligibleJurisdictions[0].entries[0],warrant);
+    assert.equal(groups.ineligibleJurisdictions[0].entries[0],upcoming);
+  }
 });

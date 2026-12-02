@@ -17,8 +17,8 @@ Before making changes that visually alter Jotform table rows or columns, follow 
 
 ## Current userscript release
 
-- Version/date: `2026-11-30`
-- Userscript title: `ICBiNCn 11.30`
+- Version/date: `2026-12-02`
+- Userscript title: `ICBiNCn 12.02`
 
 ## GitHub delivery workflow
 

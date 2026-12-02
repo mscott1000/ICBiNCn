@@ -775,7 +775,7 @@ textBuilderPanel.innerHTML = `
 (document.body || document.documentElement).appendChild(textBuilderPanel);
 const textBuilderBody = textBuilderPanel.querySelector('#moJsonTextBuilderBody');
 const TEXT_BUILDER_STAFF = ['Anna','Dylan','Kyle','Mason','Miranda','Tanya'];
-const TEXT_BUILDER_COURTS = ['St. Louis County Circuit','City of St. Louis Circuit','Bridgeton','City of St. Louis Municipal','Clayton','Creve Coeur','Ferguson','Florissant','Kirkwood','Lakeshire','Manchester','Richmond Heights','University City','Webster Groves'];
+const TEXT_BUILDER_COURTS = ['St. Louis County Circuit','City of St. Louis Circuit','Bridgeton','City of St. Louis Municipal','Clayton','Creve Coeur','Ferguson','Florissant','Glendale','Kirkwood','Lakeshire','Manchester','Oakland','Richmond Heights','University City','Warson Woods','Webster Groves'];
 const TEXT_BUILDER_LIMIT_NOTICE = '**GOOGLE VOICE LIMIT - SEPARATE INTO MULTIPLE TEXTS HERE OR EARLIER**';
 let textBuilderState = {screen:'root',history:[],data:{courts:[]}};
 const TEXT_BUILDER_LEGAL_AID_MESSAGES = {
@@ -939,7 +939,7 @@ function textBuilderMultipleReasonsMessage() {
 
 function textBuilderInitialState() {return {screen:'root',history:[],data:{courts:[]}};}
 function resetTextBuilder() {textBuilderState = textBuilderInitialState();}
-function textBuilderCourtLabel(court) {const map = {'Bridgeton':'Bridgeton Municipal','Lakeshire':'Lakeshire Municipal','Clayton':'Clayton Municipal','Creve Coeur':'Creve Coeur Municipal','Ferguson':'Ferguson Municipal','Florissant':'Florissant Municipal','University City':'University City Municipal','Kirkwood':'Kirkwood Municipal','Manchester':'Manchester Municipal','Richmond Heights':'Richmond Heights Municipal','Webster Groves':'Webster Groves Municipal'};
+function textBuilderCourtLabel(court) {const map = {'Bridgeton':'Bridgeton Municipal','Lakeshire':'Lakeshire Municipal','Clayton':'Clayton Municipal','Creve Coeur':'Creve Coeur Municipal','Ferguson':'Ferguson Municipal','Glendale':'Glendale Municipal','Oakland':'Oakland Municipal','Warson Woods':'Warson Woods Municipal','Florissant':'Florissant Municipal','University City':'University City Municipal','Kirkwood':'Kirkwood Municipal','Manchester':'Manchester Municipal','Richmond Heights':'Richmond Heights Municipal','Webster Groves':'Webster Groves Municipal'};
                                       return map[court] || court;}
 function textBuilderList(items) {if (items.length <= 1) return items[0] || '';
                                  if (items.length === 2) return `${items[0]} and ${items[1]}`;
@@ -1053,11 +1053,14 @@ Clayton
 Creve Coeur
 Ferguson
 Florissant
+Glendale
 Kirkwood
 Lakeshire
 Manchester
+Oakland
 Richmond Heights
 University City
+Warson Woods
 Webster Groves
 
 To get started, complete our intake form:
@@ -1079,11 +1082,14 @@ Clayton
 Creve Coeur
 Ferguson
 Florissant
+Glendale
 Kirkwood
 Lakeshire
 Manchester
+Oakland
 Richmond Heights
 University City
+Warson Woods
 Webster Groves
 We were unable to find any warrants in these Courts under your information.`+textBuilderOptionalBlock(d.ineligibleCases,()=>`\n\nWe have attached an image with a summary of what we found that we CANNOT assist with. We have listed the phone number for each Court clerk - we recommend calling them for information on cases in their Court.`)+`\n\nIf you feel we have missed something, please share the case number(s).`;
                                     if (d.researchType === 'Can’tDo: Repeat Attempt') return textBuilderRepeatAttemptMessage();
