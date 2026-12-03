@@ -514,7 +514,7 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
             #moJsonContent.moTextBuilderContent .moTextBuilderCourtPicker{overflow:auto;}
             .moTextBuilderCourtPicker .moTextBuilderOptions{display:grid;
                                                            grid-template-columns:repeat(6,minmax(0,1fr));
-                                                           grid-template-rows:1fr 7px;
+                                                           grid-template-rows:1fr 14px;
                                                            grid-auto-rows:1fr;
                                                            margin-block:0;}
             .moTextBuilderCourtPicker .moTextBuilderOptions::before{content:"";
