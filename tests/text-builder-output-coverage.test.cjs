@@ -147,12 +147,13 @@ test('upcoming-only replies use the exact wording and the shared menus accept up
   assert.equal(c.textBuilderState.screen,finalScreen);
   const image=c.textBuilderInfographicSources().find(source=>source.type==='ineligible');
   assert.equal(image.sections[0].upcomingOnly,true);
-  if(!eligibleCases) assert.equal(c.textBuilderBuildMessage(),expected);
+  if(workflow==='walkInDropIn') assert.equal(c.textBuilderBuildMessage(),expected.split('\n\n').slice(0,2).join('\n\n'));
+  else if(!eligibleCases) assert.equal(c.textBuilderBuildMessage(),expected);
   else assert.ok(!c.textBuilderBuildMessage().includes('we were only able to find'));
  }
 });
 
-test('constructed texts end with the case-number closing exactly once',()=>{
+test('only Post-Research Reply adds the case-number closing',()=>{
  const c=setup();
  const data=c.textBuilderState.data;
  const closing='If you feel we have missed something, please share the case number(s).';
@@ -161,18 +162,26 @@ test('constructed texts end with the case-number closing exactly once',()=>{
   assert.equal(text.split(closing).length,2);
  };
  for(const input of [
-  {workflow:'initial'},
   {workflow:'postResearch',researchType:'Nothing Found'},
   {workflow:'postResearch',researchType:'Can’tDo: Out of Network',ineligibleCases:entry},
   {workflow:'postResearch',researchType:'CanDo: Everything',eligibleCases:entry},
+ ]){
+  Object.assign(data,input);
+  check(c.textBuilderBuildMessage());
+ }
+ for(const input of [
+  {workflow:'initial'},
   {workflow:'followUpReady',followUpDay:'Today is Monday'},
   {workflow:'followUpNewCourtDate',newCourtDate:'December 10'},
   {workflow:'legalAidResources',legalAidResource:'Spongey - expungement tool'},
  ]){
   Object.assign(data,input);
-  check(c.textBuilderBuildMessage());
+  assert.ok(!c.textBuilderBuildMessage().includes(closing));
  }
  Object.assign(data,{workflow:'walkInDropIn',researchType:'Walk-In Client',multipleReasons:['Repeat Attempt'],multipleRepeatAttempt:entry});
- check(c.textBuilderDropInEligibleMessage(false));
- check(c.textBuilderDropInIneligibleMessage());
+ assert.ok(!c.textBuilderDropInEligibleMessage(false).includes(closing));
+ assert.ok(!c.textBuilderDropInIneligibleMessage().includes(closing));
+ assert.ok(!c.textBuilderBuildMessage().includes(closing));
+ data.multipleReasons=[];
+ assert.ok(!c.textBuilderBuildMessage().includes(closing));
 });

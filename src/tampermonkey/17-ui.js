@@ -831,7 +831,7 @@ function textBuilderWithCaseNumberClosing(message) {
 }
 
 function textBuilderUpcomingOnlyMessage() {
-  return textBuilderWithCaseNumberClosing(`This is ${textBuilderState.data.staff} with the Tap In Center, thank you for filling out an intake form!\n\nWith the information submitted, we were only able to find cases set for an upcoming hearing. The attached image shows what we found.`);
+  return `This is ${textBuilderState.data.staff} with the Tap In Center, thank you for filling out an intake form!\n\nWith the information submitted, we were only able to find cases set for an upcoming hearing. The attached image shows what we found.`;
 }
 function textBuilderHasOnlyUpcomingReason() {
   const reasons = textBuilderPopulatedReasons();
@@ -1058,17 +1058,20 @@ function textBuilderEligibleIntro() {
 function textBuilderDropInIneligibleMessage() {
   if (textBuilderHasOnlyUpcomingReason()) return textBuilderUpcomingOnlyMessage();
   const intro = `This is ${textBuilderState.data.staff} from Tap In, thank you for speaking with me today.`;
-  return textBuilderWithCaseNumberClosing([intro+(textBuilderHasIneligible() ? (textBuilderHasEligible() ? ' The attached image is a summary of the cases we found.' : ' The attached image is a summary of what we found.') : ''),textBuilderReasonExplanations(),'If you have questions about the summary, feel free to text/call us.'].filter(Boolean).join('\n\n'));
+  return [intro+(textBuilderHasIneligible() ? (textBuilderHasEligible() ? ' The attached image is a summary of the cases we found.' : ' The attached image is a summary of what we found.') : ''),textBuilderReasonExplanations(),'If you have questions about the summary, feel free to text/call us.'].filter(Boolean).join('\n\n');
 }
 function textBuilderDropInEligibleMessage(includeStaffIntro) {
   const intro = includeStaffIntro ? `This is ${textBuilderState.data.staff}, thank you for speaking with me today. The attached image is a summary of the request we are submitting on your behalf.` : 'The attached image contains a summary of the request we are submitting on your behalf.';
-  return textBuilderWithCaseNumberClosing(`${intro}${includeStaffIntro ? '\n\nWe are awaiting the Judge’s decision, which typically takes one to two weeks.' : ''}\n\nThe Court will send mail to the address provided, and we will update you from this phone number when we hear from the clerk. Feel free to text back with questions!`);
+  return `${intro}${includeStaffIntro ? '\n\nWe are awaiting the Judge’s decision, which typically takes one to two weeks.' : ''}\n\nThe Court will send mail to the address provided, and we will update you from this phone number when we hear from the clerk. Feel free to text back with questions!`;
 }
 function textBuilderFollowUpNewCourtDateMessage() {const d = textBuilderState.data;
                                                    const labels = (d.courts || []).map(textBuilderCourtLabel);
                                                    const courtText = labels.length <= 1 ? `The ${labels[0] || ''} Court has agreed to recall the warrant` : `The ${textBuilderList(labels)} Courts have agreed to recall the warrants`;
                                                    return `Hello, this is ${d.staff} with the Tap In Center - good news! ${courtText} and you have a NEW COURT DATE:\n\n${d.newCourtDate || ''}\n\nYou MUST appear in-person or a warrant will be issued. The Tap In Center is only able to request this recall ONCE PER CASE.${(d.courts || []).includes('Florissant') ? textBuilderOptionalBlock(d.newCourtDateSeatbeltSummary,(summary) => `\n\nAs a reminder, the seatbelt case is still active:\n\n${summary}\n\nYou can address this by phone or in-person with the Florissant clerk. It is now the only remaining warrant in Florissant, and they can provide options for you.`) : ''}`;}
-function textBuilderBuildMessage() {return textBuilderWithCaseNumberClosing(textBuilderMessageBody());}
+function textBuilderBuildMessage() {
+  const message = textBuilderMessageBody();
+  return textBuilderState.data.workflow === 'postResearch' ? textBuilderWithCaseNumberClosing(message) : message;
+}
 function textBuilderMessageBody() {const d = textBuilderState.data;
                                     if (d.researchType === TEXT_BUILDER_UPCOMING_PATH || (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH && textBuilderHasOnlyUpcomingReason())) return textBuilderUpcomingOnlyMessage();
                                     if (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH) return textBuilderMultipleReasonsMessage();
