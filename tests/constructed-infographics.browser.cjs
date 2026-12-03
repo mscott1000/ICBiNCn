@@ -35,6 +35,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const eligible='FLORISSANT MUNICIPAL - (314) 921-3322\n- 100: Failed To Register Vehicle - warrant\nCITY OF ST. LOUIS MUNICIPAL\n- 200: Speeding - warrant';
  await action('chooseResearchType','CanDo + Can’tDo');
  const grid=page.locator('.moTextBuilderCourtPicker');
+ assert.equal(await grid.locator('.moTextBuilderOptions').evaluate(node=>getComputedStyle(node).paddingBlockStart),'5px');
  for(const width of [1100,420]){
   await page.locator('#moJsonDock').evaluate((dock,w)=>dock.style.width=w+'px',width);
   const buttons=await grid.locator('button').evaluateAll(nodes=>nodes.map(node=>{
