@@ -191,7 +191,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Casey');await action('confirmEligible');await action('toggleMultipleReason','Out of Network');await action('confirmMultipleReasons');
  await page.locator('[data-tb-input="multipleOutOfNetwork"]').fill('OTHER MUNICIPAL COURT\n- 777: Other case - warrant');await action('confirmMultipleReasonInput');
  assert.equal(await page.locator('.moInfographicCard').count(),1);
- assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Casey from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.\n\nIf you feel we have missed something, please share the case number(s).');
+ assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Casey from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.');
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
  await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Casey');
  await action('chooseResearchType','Can’tDo: Only Upcoming Dates Found');
