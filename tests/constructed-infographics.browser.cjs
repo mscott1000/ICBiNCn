@@ -46,6 +46,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
   assert.equal(buttons[0].y,buttons[1].y);
   assert.ok(Math.abs(buttons[0].width-buttons[1].width)<0.1);
   assert.ok(buttons[1].x>buttons[0].x);
+  const circuitGap=buttons[2].y-buttons[0].y-buttons[0].height;
+  const municipalGap=buttons[5].y-buttons[2].y-buttons[2].height;
+  assert.ok(municipalGap>0 && Math.abs(circuitGap-3*municipalGap)<0.1);
   for(let index=2;index<buttons.length;index+=3){
    const row=buttons.slice(index,index+3);
    assert.ok(row[0].y>buttons[index-1].y);
