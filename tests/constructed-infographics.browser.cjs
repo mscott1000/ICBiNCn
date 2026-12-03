@@ -18,7 +18,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.addScriptTag({content:`
  const dock=document.getElementById('moJsonDock'), $content=document.getElementById('moJsonContent'),textBuilderPanel=document.getElementById('moJsonTextBuilderPanel'),textBuilderBody=document.getElementById('moJsonTextBuilderBody');
  let appView='text';let textBuilderState={screen:'researchType',history:[],data:{workflow:'postResearch',staff:'Casey',courts:['Florissant']}};
- const TEXT_BUILDER_STAFF=['Casey'],TEXT_BUILDER_COURTS=['Florissant','City of St. Louis Municipal'];
+ const TEXT_BUILDER_STAFF=['Casey'];
+ ${ui.match(/^const TEXT_BUILDER_COURTS = .*;$/m)[0]}
  function escapeHtml(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
  function GM_addStyle(css){const s=document.createElement('style');s.textContent=css;document.head.append(s);}
  function norm(s){return String(s || '').replace(/\\s+/g,' ').trim();}
@@ -33,6 +34,27 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const action=async(a,v)=>{const selector=v?`[data-tb-action="${a}"][data-tb-value="${v}"]`:`[data-tb-action="${a}"]`;await page.locator(selector).click();};
  const eligible='FLORISSANT MUNICIPAL - (314) 921-3322\n- 100: Failed To Register Vehicle - warrant\nCITY OF ST. LOUIS MUNICIPAL\n- 200: Speeding - warrant';
  await action('chooseResearchType','CanDo + Can’tDo');
+ const grid=page.locator('.moTextBuilderCourtPicker');
+ for(const width of [1100,420]){
+  await page.locator('#moJsonDock').evaluate((dock,w)=>dock.style.width=w+'px',width);
+  const buttons=await grid.locator('button').evaluateAll(nodes=>nodes.map(node=>{
+   const {x,y,width,height}=node.getBoundingClientRect();
+   return {x,y,width,height,label:node.textContent,align:getComputedStyle(node).textAlign};
+  }));
+  assert.equal(buttons.length,17);
+  assert.deepEqual(buttons.slice(0,2).map(b=>b.label),['St. Louis County Circuit','City of St. Louis Circuit']);
+  assert.equal(buttons[0].y,buttons[1].y);
+  assert.ok(Math.abs(buttons[0].width-buttons[1].width)<0.1);
+  assert.ok(buttons[1].x>buttons[0].x);
+  for(let index=2;index<buttons.length;index+=3){
+   const row=buttons.slice(index,index+3);
+   assert.ok(row[0].y>buttons[index-1].y);
+   assert.ok(row.every(b=>b.y===row[0].y && Math.abs(b.width-row[0].width)<0.1));
+   assert.ok(row[0].x<row[1].x && row[1].x<row[2].x);
+  }
+  assert.ok(buttons.every(b=>b.align==='center' && Math.abs(b.height-buttons[0].height)<0.1));
+ }
+ await page.locator('#moJsonDock').evaluate(dock=>dock.style.width='1100px');
  await action('toggleCourt','Florissant');
  await action('toggleCourt','City of St. Louis Municipal');
  await action('confirmCourts');

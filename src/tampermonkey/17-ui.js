@@ -511,6 +511,17 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                                                                                 min-height:0;
                                                                                                 margin-top:0;
                                                                                                 margin-bottom:0;}
+            #moJsonContent.moTextBuilderContent .moTextBuilderCourtPicker{overflow:auto;}
+            .moTextBuilderCourtPicker .moTextBuilderOptions{display:grid;
+                                                           grid-template-columns:repeat(6,minmax(0,1fr));
+                                                           grid-auto-rows:1fr;
+                                                           margin-block:0;}
+            .moTextBuilderCourtPicker .moTextBuilderOption{grid-column:span 2;
+                                                          box-sizing:border-box;
+                                                          display:grid;
+                                                          place-items:center;
+                                                          text-align:center;}
+            .moTextBuilderCourtPicker [data-tb-value$=" Circuit"]{grid-column:span 3;}
             #moJsonContent.moTextBuilderContent .moTextBuilderTextareaBlock{display:flex;
                                                                             flex-direction:column;
                                                                             flex:1 1 auto;
@@ -996,13 +1007,14 @@ function textBuilderBack() {const prev = textBuilderState.history.pop();
 function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',upcomingDatesInput:TEXT_BUILDER_UPCOMING_REASON,eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',newCourtDateSeatbelt:'New Court Date, Seatbelt?',newCourtDateSeatbeltInput:'Seatbelt',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
                                   const suffix = map[textBuilderState.screen];
                                   return suffix ? `Text Builder - ${suffix}` : 'Text Builder';}
-function textBuilderOptionBlockClass(title,centered) {if (centered) return ' moTextBuilderRootBlock';
+function textBuilderOptionBlockClass(title,centered,action) {if (centered) return ' moTextBuilderRootBlock';
                                                      if (title === 'Tap In Staff') return ' moTextBuilderStaffBlock';
                                                      if (title === 'Post-Research Reply') return ' moTextBuilderResearchBlock';
-                                                     if (title === "Can'tDo Reason(s)" || (title && title.startsWith('Court Options'))) return ' moTextBuilderCourtsBlock';
+                                                     if (action === 'toggleCourt') return ' moTextBuilderCourtPicker';
+                                                     if (title === "Can'tDo Reason(s)") return ' moTextBuilderCourtsBlock';
                                                      return '';}
 function textBuilderOptions(title,options,action,multi,centered,tall) {const optionsClass = `moTextBuilderOptions${centered ? ' moCentered' : ''}`;
-                                                          const blockClass = `moBlock moTextBuilderOptionBlock${tall ? ' moTextBuilderTall' : ''}${textBuilderOptionBlockClass(title,centered)}`;
+                                                          const blockClass = `moBlock moTextBuilderOptionBlock${tall ? ' moTextBuilderTall' : ''}${textBuilderOptionBlockClass(title,centered,action)}`;
                                                           return `<div class="${blockClass}"><div class="${optionsClass}">${options.map((opt) => `<button class="moTextBuilderOption ${multi && (textBuilderState.data[action === 'toggleMultipleReason' ? 'multipleReasons' : 'courts'] || []).includes(opt) ? 'moSelected' : ''}" data-tb-action="${escapeHtml(action)}" data-tb-value="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}</div></div>`;}
 function textBuilderActions(confirmAction) {return `<div class="moTextBuilderActions"><button class="moBtn" data-tb-action="back">Back</button>${confirmAction ? `<button class="moBtn" data-tb-action="${escapeHtml(confirmAction)}">Confirm</button>` : ''}</div>`;}
 function textBuilderTextarea(title,placeholder,confirmAction,valueKey) {return `<div class="moBlock moTextBuilderTextareaBlock"><textarea class="moTextBuilderTextArea" data-tb-input="${escapeHtml(valueKey)}" placeholder="${escapeHtml(placeholder)}">${escapeHtml(textBuilderState.data[valueKey] || '')}</textarea></div>${textBuilderActions(confirmAction)}`;}
