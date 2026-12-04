@@ -9,7 +9,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.evaluate(code=>eval(code+`\nstartNameSearchCasey();
  window.caseyTest={open:()=>{appView='name';render();expandDock()},start:()=>{nameSearchMode='name';setStop(false);saveNameState({active:true,passIndex:0,params:{},passes:buildNameSearchPasses({}),step:'go_search'});render()},pass:i=>saveNameState({...loadNameState(),passIndex:i}),final:()=>saveNameState({...loadNameState(),step:'municourt_finalizing'}),stop:()=>{stopAllOperations();render()},minimize:minimizeDock,expand:expandDock,home:goHomeView,render,complete:()=>{clearNameState();saveNameSearchOutput({summary:'Summary',copy:'Detail'});render()},clear:()=>document.getElementById('moJsonClear').click(),caseStart:source=>{clearNameState();setStop(false);nameSearchMode='case';caseOverrideDraft.source=source;caseOverrideRunning=true;render()},caseEnd:()=>{caseOverrideRunning=false;render()},help:openHelpPanel,instance:()=>nameSearchCasey};
  })()`),code);
- await page.evaluate(()=>caseyTest.open());assert.equal(await page.locator('#moNameSearchCasey').isVisible(),false,'No baseline figure');
+ await page.evaluate(()=>{caseyTest.expand();caseyTest.home();});
+ const homeVersion=page.locator('#moJsonHomeVersion');
+ const footer=await page.locator('#moJsonFooter').boundingBox();
+ const versionBox=await homeVersion.boundingBox();
+ assert.match(version,/^2\.\d{3}$/);
+ assert.equal(await homeVersion.textContent(),version);
+ assert.ok(versionBox.x>footer.x+footer.width/2 && versionBox.x+versionBox.width<=footer.x+footer.width);
+ assert.ok(versionBox.y>=footer.y && versionBox.y+versionBox.height<=footer.y+footer.height);
+ await page.evaluate(()=>caseyTest.open());assert.equal(await homeVersion.isVisible(),false);assert.equal(await page.locator('#moNameSearchCasey').isVisible(),false,'No baseline figure');
  const footprint=await page.locator('#moSearchEntryPanel').boundingBox();
  async function column(i){
   await page.waitForFunction(i=>document.querySelector('#moNameSearchCasey').dataset.column===String(i+1)&&document.querySelector('#moNameSearchCasey').getAnimations().length===0,i);await page.waitForTimeout(40);

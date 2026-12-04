@@ -4,21 +4,17 @@
 
 Preserve the user-provided block comment in `src/tampermonkey/00-introduction.js` verbatim in every future release. It must remain the first content of `dist/ICBINCN.user.js.txt`, before the Tampermonkey metadata block. Do not remove, rewrite, or relocate it unless the user explicitly requests that change. The build requires this file to be the first source module.
 
-## Permanent update rule for `dist/ICBINCN.user.js.txt`
-When Codex updates `dist/ICBINCN.user.js.txt`, it must also update the userscript `@version` and date metadata to the current date.
+## Userscript versioning and release
 
-Codex must also update the Tampermonkey userscript title (`@name`) so its trailing version-style date matches the updated `@version` date in `M.DD` / `MM.DD` format without a leading zero for the month. For example, when `@version` is updated to `2026-05-29`, `@name` must be updated to `ICBiNCn 5.29`.
-
-### Exception
-Do **not** update the date/version or title when the requested change explicitly requires reverting `dist/ICBINCN.user.js.txt` to a previous version.
+Keep the Tampermonkey name (`ICBiNCn`), namespace, and update URLs stable. Use `2.xxx` for the userscript version and increment it for each published build, including multiple builds on the same day. Rebuild the tracked paste-install bundle when the source changes. Publish GitHub release assets only when the user authorizes a release. Follow the release steps in README.md.
 
 ## Jotform table visual-change data requirement
 Before making changes that visually alter Jotform table rows or columns, follow `docs/jotform-table-visual-change-instructions.md`: analyze the existing captured Jotform row HTML/data in the repo first, and ask the Codex user for more representative data if the existing data is not sufficient to safely and accurately implement the requested change.
 
 ## Current userscript release
 
-- Version/date: `2026-12-04`
-- Userscript title: `ICBiNCn 12.04`
+- Version: `2.001`
+- Userscript title: `ICBiNCn`
 
 ## GitHub delivery workflow
 
