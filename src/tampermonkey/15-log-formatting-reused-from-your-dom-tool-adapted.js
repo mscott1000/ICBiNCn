@@ -735,6 +735,7 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
   function isEligibleSummaryJurisdiction(jurisdiction) {const key = municipalityMatchKey(jurisdiction);
                                                         if (!key) return false;
                                                         if (key.includes('ST LOUIS COUNTY MUNICIPAL')) return false;
+                                                        if (/^(?:BELLERIVE ACRES|COUNTRY CLUB HILLS|HILLSDALE|NORMANDY)(?: MUNICIPAL(?: COURT)?)?$/.test(key)) return true;
                                                         if (key.includes('BRIDGETON MUNICIPAL') || key.includes('LAKESHIRE MUNICIPAL')) return true;
                                                         if (key.includes('CLAYTON MUNICIPAL') || key.includes('CREVE COEUR MUNICIPAL') || key.includes('FERGUSON MUNICIPAL')) return true;
                                                         if (key.includes('GLENDALE MUNICIPAL') || key.includes('OAKLAND MUNICIPAL') || key.includes('WARSON WOODS MUNICIPAL')) return true;

@@ -31,19 +31,20 @@ test('Clayton cases join eligible group while upcoming court dates remain separa
 test('Text Builder uses short option names and municipal labels in constructed messages',()=>{
   const ui = read('17-ui.js');
   const c = vm.createContext({textBuilderState:{data:{staff:'Staff',workflow:'initial',courts:['Clayton'],newCourtDate:'December 1'}}});
-  vm.runInContext(ui.slice(ui.indexOf('const TEXT_BUILDER_COURTS'),ui.indexOf('function textBuilderInitialState')),c);
+  vm.runInContext(ui.slice(ui.indexOf('const TEXT_BUILDER_STAFF'),ui.indexOf('function textBuilderInitialState')),c);
   vm.runInContext(ui.slice(ui.indexOf('function textBuilderCourtLabel'),ui.indexOf('function textBuilderLimitMessage')),c);
   vm.runInContext(ui.slice(ui.indexOf('function textBuilderOptionalBlock'),ui.indexOf('function renderTextBuilder')),c);
   vm.runInContext("textBuilderState.data = {staff:'Staff',workflow:'initial',courts:['Clayton'],newCourtDate:'December 1'}",c);
   const data = vm.runInContext('textBuilderState.data',c);
   assert.equal(vm.runInContext("TEXT_BUILDER_COURTS.includes('Clayton')",c),true);
   assert.equal(c.textBuilderCourtLabel('Clayton'),'Clayton Municipal');
+  assert.equal(vm.runInContext('TEXT_BUILDER_STAFF.join(",")',c),'Anna,Dylan,Jamie,Kyle,Mason,Maya,Miranda,Tanya,Taylor');
   for(const name of ['Creve Coeur','Ferguson']){assert.equal(vm.runInContext('TEXT_BUILDER_COURTS',c).includes(name),true);assert.equal(c.textBuilderCourtLabel(name),name+' Municipal');}
-  assert.match(c.textBuilderBuildMessage(),/\nClayton\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nKirkwood\nLakeshire\nManchester\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
+  assert.match(c.textBuilderBuildMessage(),/\nBellerive Acres\nBridgeton\nCity of St. Louis Municipal\nClayton\nCountry Club Hills\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nHillsdale\nKirkwood\nLakeshire\nManchester\nNormandy\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
   data.workflow = 'postResearch';
   data.researchType = 'Can’tDo: Out of Network';
-  assert.match(c.textBuilderBuildMessage(),/\nClayton\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nKirkwood\nLakeshire\nManchester\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
-  for (const name of ['Glendale', 'Oakland', 'Warson Woods']) {
+  assert.match(c.textBuilderBuildMessage(),/\nBellerive Acres\nBridgeton\nCity of St. Louis Municipal\nClayton\nCountry Club Hills\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nHillsdale\nKirkwood\nLakeshire\nManchester\nNormandy\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
+  for (const name of ['Glendale', 'Oakland', 'Warson Woods', 'Bellerive Acres', 'Country Club Hills', 'Hillsdale', 'Normandy']) {
     assert.equal(vm.runInContext('TEXT_BUILDER_COURTS',c).includes(name),true);
     assert.equal(c.textBuilderCourtLabel(name),name+' Municipal');
   }
@@ -124,5 +125,23 @@ test('name-search summaries resolve the Case.net DeSoto and Ste Genevieve locati
     const groups = c.buildOrderedJurisdictionGroups([row]);
     const summary = c.buildJurisdictionSummarySections(groups.ineligibleJurisdictions).sections;
     assert.equal(summary[0],header);
+  }
+});
+
+test('new eligible Normandy-area courts retain their existing contact headers',()=>{
+  const c=setup();
+  c.getWarrantLabelForSummary=()=>'warrant';
+  for(const [name,header] of [
+    ['Bellerive Acres','BELLERIVE ACRES (OPERATES IN NORMANDY MUNICIPAL) - (314) 385-3300'],
+    ['Country Club Hills','COUNTRY CLUB HILLS (OPERATES IN NORMANDY MUNICIPAL) - (314) 385-3300 EXT. 3029'],
+    ['Hillsdale','HILLSDALE (OPERATES IN NORMANDY MUNICIPAL) - (314) 385-3300 EXT. 3029'],
+    ['Normandy','NORMANDY MUNICIPAL - (314) 385-3300 EXT. 3029'],
+  ]){
+    for(const suffix of ['', ' Municipal', ' Municipal Court']){
+      const location=name+suffix;
+      const row={location,caseNumber:'123',charge:'Example'};
+      assert.equal(c.buildOrderedJurisdictionGroups([row]).eligibleJurisdictions[0]?.entries[0],row);
+      assert.equal(c.getMunicipalityHeaderForSummary(location),header);
+    }
   }
 });

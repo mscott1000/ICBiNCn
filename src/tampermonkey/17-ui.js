@@ -156,6 +156,7 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                gap:8px;}
 
             #moJsonHomeVersion{margin-inline-start:auto;
+                               margin-inline-end:3px;
                                color:#64748b;
                                font:12px/1.4 system-ui,sans-serif;}
 
@@ -718,7 +719,7 @@ dock.innerHTML = `
         <button class="moBtn" id="moJsonStop">Stop All</button>
         <button class="moBtn" id="moJsonClear">Clear Log</button>
       </div>
-      <span id="moJsonHomeVersion" hidden aria-label="Installed version ${escapeHtml(userscriptVersion)}">${escapeHtml(userscriptVersion)}</span>
+      <span id="moJsonHomeVersion" hidden aria-label="Installed version ${escapeHtml(userscriptVersion)}">v${escapeHtml(userscriptVersion)}</span>
     </div>
   </div>
 `;
@@ -795,8 +796,8 @@ textBuilderPanel.innerHTML = `
 `;
 (document.body || document.documentElement).appendChild(textBuilderPanel);
 const textBuilderBody = textBuilderPanel.querySelector('#moJsonTextBuilderBody');
-const TEXT_BUILDER_STAFF = ['Anna','Dylan','Kyle','Mason','Miranda','Tanya'];
-const TEXT_BUILDER_COURTS = ['St. Louis County Circuit','City of St. Louis Circuit','Bridgeton','City of St. Louis Municipal','Clayton','Creve Coeur','Ferguson','Florissant','Glendale','Kirkwood','Lakeshire','Manchester','Oakland','Richmond Heights','University City','Warson Woods','Webster Groves'];
+const TEXT_BUILDER_STAFF = ['Anna','Dylan','Jamie','Kyle','Mason','Maya','Miranda','Tanya','Taylor'];
+const TEXT_BUILDER_COURTS = ['St. Louis County Circuit','City of St. Louis Circuit','Bellerive Acres','Bridgeton','City of St. Louis Municipal','Clayton','Country Club Hills','Creve Coeur','Ferguson','Florissant','Glendale','Hillsdale','Kirkwood','Lakeshire','Manchester','Normandy','Oakland','Richmond Heights','University City','Warson Woods','Webster Groves'];
 const TEXT_BUILDER_LIMIT_NOTICE = '**GOOGLE VOICE LIMIT - SEPARATE INTO MULTIPLE TEXTS HERE OR EARLIER**';
 let textBuilderState = {screen:'root',history:[],data:{courts:[]}};
 const TEXT_BUILDER_LEGAL_AID_MESSAGES = {
@@ -996,7 +997,7 @@ function textBuilderMultipleReasonsMessage() {
 
 function textBuilderInitialState() {return {screen:'root',history:[],data:{courts:[]}};}
 function resetTextBuilder() {textBuilderState = textBuilderInitialState();}
-function textBuilderCourtLabel(court) {const map = {'Bridgeton':'Bridgeton Municipal','Lakeshire':'Lakeshire Municipal','Clayton':'Clayton Municipal','Creve Coeur':'Creve Coeur Municipal','Ferguson':'Ferguson Municipal','Glendale':'Glendale Municipal','Oakland':'Oakland Municipal','Warson Woods':'Warson Woods Municipal','Florissant':'Florissant Municipal','University City':'University City Municipal','Kirkwood':'Kirkwood Municipal','Manchester':'Manchester Municipal','Richmond Heights':'Richmond Heights Municipal','Webster Groves':'Webster Groves Municipal'};
+function textBuilderCourtLabel(court) {const map = {'Bellerive Acres':'Bellerive Acres Municipal','Country Club Hills':'Country Club Hills Municipal','Hillsdale':'Hillsdale Municipal','Normandy':'Normandy Municipal','Bridgeton':'Bridgeton Municipal','Lakeshire':'Lakeshire Municipal','Clayton':'Clayton Municipal','Creve Coeur':'Creve Coeur Municipal','Ferguson':'Ferguson Municipal','Glendale':'Glendale Municipal','Oakland':'Oakland Municipal','Warson Woods':'Warson Woods Municipal','Florissant':'Florissant Municipal','University City':'University City Municipal','Kirkwood':'Kirkwood Municipal','Manchester':'Manchester Municipal','Richmond Heights':'Richmond Heights Municipal','Webster Groves':'Webster Groves Municipal'};
                                       return map[court] || court;}
 function textBuilderList(items) {if (items.length <= 1) return items[0] || '';
                                  if (items.length === 2) return `${items[0]} and ${items[1]}`;
@@ -1111,16 +1112,20 @@ function textBuilderMessageBody() {const d = textBuilderState.data;
 
 St. Louis County Circuit (felony/misdemeanor cases)
 City of St. Louis Circuit (felony/misdemeanor cases)
+Bellerive Acres
 Bridgeton
 City of St. Louis Municipal
 Clayton
+Country Club Hills
 Creve Coeur
 Ferguson
 Florissant
 Glendale
+Hillsdale
 Kirkwood
 Lakeshire
 Manchester
+Normandy
 Oakland
 Richmond Heights
 University City
@@ -1140,16 +1145,20 @@ If you feel we have missed something, please share the case number(s).`;
                                     if (d.researchType === 'Can’tDo: Out of Network') return `Hello, this is ${d.staff} with the Tap In Center, thank you for filling out our intake form. We can only request a warrant recall in Courts that have agreed to work with us. This includes:
 St. Louis County Circuit (felony/misdemeanor cases)
 City of St. Louis Circuit (felony/misdemeanor cases)
+Bellerive Acres
 Bridgeton
 City of St. Louis Municipal
 Clayton
+Country Club Hills
 Creve Coeur
 Ferguson
 Florissant
 Glendale
+Hillsdale
 Kirkwood
 Lakeshire
 Manchester
+Normandy
 Oakland
 Richmond Heights
 University City
