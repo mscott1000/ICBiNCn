@@ -17,8 +17,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.setContent(`<style>${css}</style><div id="moJsonDock" class="moTextBuilderDock" style="position:static;transform:none;width:1100px;height:800px"><div id="moJsonTitle"></div><div id="moJsonContent" class="moContentStretch moTextBuilderContent" style="flex:1;min-height:0"></div></div><div id="moJsonTextBuilderPanel"><div id="moJsonTextBuilderBody"></div></div>`);
  await page.addScriptTag({content:`
  const dock=document.getElementById('moJsonDock'), $content=document.getElementById('moJsonContent'),textBuilderPanel=document.getElementById('moJsonTextBuilderPanel'),textBuilderBody=document.getElementById('moJsonTextBuilderBody');
- let appView='text';let textBuilderState={screen:'researchType',history:[],data:{workflow:'postResearch',staff:'Casey',courts:['Florissant']}};
- const TEXT_BUILDER_STAFF=['Casey'];
+ let appView='text';let textBuilderState={screen:'researchType',history:[],data:{workflow:'postResearch',staff:'Anna',courts:['Florissant']}};
+ ${ui.match(/^const TEXT_BUILDER_STAFF = .*;$/m)[0]}
  ${ui.match(/^const TEXT_BUILDER_COURTS = .*;$/m)[0]}
  function escapeHtml(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
  function GM_addStyle(css){const s=document.createElement('style');s.textContent=css;document.head.append(s);}
@@ -33,11 +33,30 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  `});
  const action=async(a,v)=>{const selector=v?`[data-tb-action="${a}"][data-tb-value="${v}"]`:`[data-tb-action="${a}"]`;await page.locator(selector).click();};
  const eligible='FLORISSANT MUNICIPAL - (314) 921-3322\n- 100: Failed To Register Vehicle - warrant\nCITY OF ST. LOUIS MUNICIPAL\n- 200: Speeding - warrant';
+ const dockBox=page.locator('#moJsonDock');
+ const content=page.locator('#moJsonContent');
+ await page.evaluate(()=>{textBuilderState.screen='staff';renderTextBuilder();});
+ const staffGrid=page.locator('.moTextBuilderStaffBlock');
+ for(const [width,height] of [[1100,576],[420,480]]){
+  await dockBox.evaluate((dock,[w,h])=>{dock.style.width=w+'px';dock.style.height=h+'px';},[width,height]);
+  const staff=await staffGrid.locator('button').evaluateAll(nodes=>nodes.map(node=>{
+   const {x,y}=node.getBoundingClientRect();
+   return {x,y,name:node.textContent};
+  }));
+  assert.equal(staff.map(button=>button.name).join(','),'Anna,Dylan,Jamie,Kyle,Mason,Maya,Miranda,Tanya,Taylor');
+  assert.equal(new Set(staff.map(button=>button.x)).size,2);
+  assert.equal(new Set(staff.map(button=>button.y)).size,5);
+  assert.ok(await content.evaluate(node=>node.scrollHeight<=node.clientHeight));
+ }
+ await action('chooseStaff','Anna');
  await action('chooseResearchType','CanDo + Can’tDo');
  const grid=page.locator('.moTextBuilderCourtPicker');
  assert.equal(await grid.locator('.moTextBuilderOptions').evaluate(node=>getComputedStyle(node).paddingBlockStart),'5px');
- for(const width of [1100,420]){
-  await page.locator('#moJsonDock').evaluate((dock,w)=>dock.style.width=w+'px',width);
+ for(const [width,height] of [[1100,576],[420,480]]){
+  await dockBox.evaluate((dock,[w,h])=>{dock.style.width=w+'px';dock.style.height=h+'px';},[width,height]);
+  const [scrollHeight,clientHeight]=await grid.evaluate(node=>[node.scrollHeight,node.clientHeight]);
+  assert.ok(scrollHeight<=clientHeight,`Court picker at ${width}×${height}: ${scrollHeight}px of content in ${clientHeight}px`);
+  assert.ok(await content.evaluate(node=>node.scrollHeight<=node.clientHeight));
   const buttons=await grid.locator('button').evaluateAll(nodes=>nodes.map(node=>{
    const {x,y,width,height}=node.getBoundingClientRect();
    return {x,y,width,height,label:node.textContent,align:getComputedStyle(node).textAlign};
@@ -58,7 +77,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
   }
   assert.ok(buttons.every(b=>b.align==='center' && Math.abs(b.height-buttons[0].height)<0.1));
  }
- await page.locator('#moJsonDock').evaluate(dock=>dock.style.width='1100px');
+ await dockBox.evaluate(dock=>{dock.style.width='1100px';dock.style.height='800px';});
  await action('toggleCourt','Florissant');
  await action('toggleCourt','City of St. Louis Municipal');
  await action('confirmCourts');
@@ -178,7 +197,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  if(process.env.INFOGRAPHIC_TEST_SCREENSHOT) await page.screenshot({path:process.env.INFOGRAPHIC_TEST_SCREENSHOT});
  // Same message workspace also mounts in the legacy panel.
  await page.evaluate(()=>{appView='home';renderTextBuilder();});assert.equal(await page.locator('#moJsonTextBuilderBody .moInfographicCard').count(),2);
- await page.evaluate(()=>{textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'Can’tDo: Fresh Start Friday',staff:'Casey',ineligibleCases:'ST. LOUIS COUNTY MUNICIPAL - (314) 615-8760 | FRESH START FRIDAYS*\n- 123: Charge - warrant - hold placed on license'}};renderTextBuilder();});
+ await page.evaluate(()=>{textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'Can’tDo: Fresh Start Friday',staff:'Anna',ineligibleCases:'ST. LOUIS COUNTY MUNICIPAL - (314) 615-8760 | FRESH START FRIDAYS*\n- 123: Charge - warrant - hold placed on license'}};renderTextBuilder();});
  const fsf=page.locator('#moJsonTextBuilderBody [data-info-type="ineligible"]');
  const fsfHeading=await fsf.locator('text').evaluateAll(nodes=>nodes.find(node=>node.getAttribute('aria-label').includes('Fresh Start Fridays')).querySelectorAll('tspan').length);
  assert.equal(fsfHeading,2);
@@ -186,12 +205,12 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{textBuilderState.data.researchType='Can’tDo: Out of Network';renderTextBuilder();});
  assert.equal(await page.locator('#moJsonTextBuilderBody text[aria-label="Out of TIC Network"]').count(),1);
  // Private-attorney names render once beneath the case table.
- await page.evaluate(()=>{appView='text';textBuilderBody.innerHTML='';textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'Can’tDo: Private Attorney',staff:'Casey',privateAttorneyCases:"FLORISSANT MUNICIPAL - (314) 921-3322\n- 250344738: Defective Equipment - warrant, attorney MICHELLE FUNKENBUSCH\n- 250344739: Other charge - warrant, attorney MICHELLE FUNKENBUSCH"}};renderTextBuilder();});
+ await page.evaluate(()=>{appView='text';textBuilderBody.innerHTML='';textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'Can’tDo: Private Attorney',staff:'Anna',privateAttorneyCases:"FLORISSANT MUNICIPAL - (314) 921-3322\n- 250344738: Defective Equipment - warrant, attorney MICHELLE FUNKENBUSCH\n- 250344739: Other charge - warrant, attorney MICHELLE FUNKENBUSCH"}};renderTextBuilder();});
  const attorneyLabel=page.locator('text[aria-label="Attorney Name: Michelle Funkenbusch"]');
  assert.equal(await attorneyLabel.count(),1);
  assert.ok((await attorneyLabel.boundingBox()).y>(await page.locator('[data-info-table]').boundingBox()).y+(await page.locator('[data-info-table]').boundingBox()).height);
  // Edit source summaries without losing manually entered Next Steps or prose.
- await page.evaluate(()=>{appView='text';textBuilderBody.innerHTML='';textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'CanDo: Everything',staff:'Casey',courts:['Florissant'],eligibleCases:'FLORISSANT MUNICIPAL\\n- 123: Example - warrant'}};renderTextBuilder();});
+ await page.evaluate(()=>{appView='text';textBuilderBody.innerHTML='';textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'CanDo: Everything',staff:'Anna',courts:['Florissant'],eligibleCases:'FLORISSANT MUNICIPAL\\n- 123: Example - warrant'}};renderTextBuilder();});
  await page.locator('[data-info-step]').fill('Keep my next step');
  await page.locator('[data-tb-message="main"]').fill('Keep my message');
  await page.evaluate(()=>textBuilderSet('eligibleDropin'));await page.locator('[data-tb-input="eligibleCases"]').fill('FLORISSANT MUNICIPAL\n- 456: Updated case - warrant');await action('confirmEligible');
@@ -202,7 +221,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.ok((await page.locator('[data-info-type="eligible"] svg').textContent()).includes('456: Updated case'));
  await action('resetMessage','main');assert.ok(!(await page.locator('[data-tb-message="main"]').inputValue()).includes('Keep my message'));
  // The root action clears previous workflow data and both Walk-In outputs share the reason selector.
- await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Casey');
+ await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Anna');
  await page.locator('[data-tb-input="eligibleCases"]').fill('FLORISSANT MUNICIPAL\n- 100: Eligible case - warrant');await action('confirmEligible');
  assert.ok((await page.locator('#moJsonTitle').textContent()).includes("Can'tDo Reason(s)"));
  await action('toggleMultipleReason','Florissant Seatbelt');await action('toggleMultipleReason','Fresh Start Friday');await action('confirmMultipleReasons');
@@ -214,12 +233,12 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.ok(!(await page.locator('[data-tb-message="ineligible"]').inputValue()).includes('300: Seatbelt'));
  await page.locator('[data-tb-message="ineligible"]').fill('Edited walk-in ineligible message');await action('copyEditedMessage','ineligible');assert.equal(await page.evaluate(()=>window.copiedText),'Edited walk-in ineligible message');
  await page.locator('[data-tb-message="eligible"]').fill('Edited walk-in eligible message');await action('copyEditedMessage','eligible');assert.equal(await page.evaluate(()=>window.copiedText),'Edited walk-in eligible message');
- await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Casey');await action('confirmEligible');await action('toggleMultipleReason','Out of Network');await action('confirmMultipleReasons');
+ await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Anna');await action('confirmEligible');await action('toggleMultipleReason','Out of Network');await action('confirmMultipleReasons');
  await page.locator('[data-tb-input="multipleOutOfNetwork"]').fill('OTHER MUNICIPAL COURT\n- 777: Other case - warrant');await action('confirmMultipleReasonInput');
  assert.equal(await page.locator('.moInfographicCard').count(),1);
- assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Casey from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.');
+ assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Anna from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.');
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
- await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Casey');
+ await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Anna');
  await action('chooseResearchType','Can’tDo: Only Upcoming Dates Found');
  await page.locator('[data-tb-input="multipleUpcomingDates"]').fill('Holt\n12/10/2026; 9:00 AM (for 777)');
  await action('confirmUpcomingDates');
