@@ -32,12 +32,13 @@ For one existing installation, first export a Tampermonkey backup that includes 
    node --test tests/*.test.cjs
    ```
 
-3. Commit the source and regenerated `dist/ICBINCN.user.js.txt`. Open a PR and verify the approved release commit. Build again from the commit you will release.
-4. Publish the two assets together. Replace `2.002` with the version you are releasing and run this from that approved, pushed commit:
+3. Commit the source and regenerated `dist/ICBINCN.user.js.txt`. Open a PR and wait for the approved changes to reach `main`.
+4. Tag the verified release commit on `main` and push the tag. Replace `2.002` with the version you are releasing. GitHub Actions builds, tests, and publishes the two assets when this tag is pushed.
 
    ```bash
-   gh release create v2.002 /tmp/icbincn-release/ICBiNCn.{user,meta}.js \
-     --target "$(git rev-parse HEAD)" --title "ICBiNCn 2.002" --generate-notes --latest
+   git fetch origin main
+   git tag v2.002 <verified-commit-on-main>
+   git push origin refs/tags/v2.002
    ```
 
 5. Open the install link in Chrome and check the version at the bottom right of the ICBiNCn home pane. To test automatic delivery, start with the previous URL-enabled version in a test profile and have Tampermonkey check for updates.
