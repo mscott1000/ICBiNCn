@@ -37,6 +37,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const content=page.locator('#moJsonContent');
  await page.evaluate(()=>{textBuilderState.screen='staff';renderTextBuilder();});
  const staffGrid=page.locator('.moTextBuilderStaffBlock');
+ const staffStyle=await staffGrid.locator('button').first().evaluate(node=>{
+  const style=getComputedStyle(node);
+  return [style.fontSize,style.paddingTop,style.paddingBottom];
+ });
+ assert.deepEqual(staffStyle,['21px','11px','11px']);
  for(const [width,height] of [[1100,576],[420,480]]){
   await dockBox.evaluate((dock,[w,h])=>{dock.style.width=w+'px';dock.style.height=h+'px';},[width,height]);
   const staff=await staffGrid.locator('button').evaluateAll(nodes=>nodes.map(node=>{
@@ -44,8 +49,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
    return {x,y,name:node.textContent};
   }));
   assert.equal(staff.map(button=>button.name).join(','),'Anna,Dylan,Jamie,Kyle,Mason,Maya,Miranda,Tanya,Taylor');
-  assert.equal(new Set(staff.map(button=>button.x)).size,2);
-  assert.equal(new Set(staff.map(button=>button.y)).size,5);
+  assert.equal(new Set(staff.map(button=>button.x)).size,3);
+  assert.equal(new Set(staff.map(button=>button.y)).size,3);
   assert.ok(await content.evaluate(node=>node.scrollHeight<=node.clientHeight));
  }
  await action('chooseStaff','Anna');
@@ -62,6 +67,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
    return {x,y,width,height,label:node.textContent,align:getComputedStyle(node).textAlign};
   }));
   assert.equal(buttons.length,21);
+  const bottomInset=await grid.evaluate(node=>{
+   const options=node.querySelector('.moTextBuilderOptions');
+   return node.getBoundingClientRect().bottom-options.getBoundingClientRect().bottom;
+  });
+  assert.ok(bottomInset>=0 && bottomInset<=14,`Court picker bottom inset: ${bottomInset}px`);
   assert.deepEqual(buttons.slice(0,2).map(b=>b.label),['St. Louis County Circuit','City of St. Louis Circuit']);
   assert.equal(buttons[0].y,buttons[1].y);
   assert.ok(Math.abs(buttons[0].width-buttons[1].width)<0.1);

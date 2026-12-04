@@ -504,7 +504,7 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                                                                              align-items:center;
                                                                                              justify-content:center;}
             .moTextBuilderStaffBlock .moTextBuilderOptions{display:grid;
-                                                          grid-template-columns:repeat(2,minmax(0,1fr));
+                                                          grid-template-columns:repeat(3,minmax(0,1fr));
                                                           gap:7px;}
             .moTextBuilderStaffBlock .moTextBuilderOption,
             .moTextBuilderResearchBlock .moTextBuilderOption,
@@ -521,6 +521,7 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                                                                                 margin-bottom:0;}
             #moJsonContent.moTextBuilderContent .moTextBuilderCourtPicker{overflow:auto;}
             .moTextBuilderCourtPicker{container-type:inline-size;}
+            #moJsonContent.moTextBuilderContent .moTextBuilderCourtPicker .moTextBuilderOptions{flex:1 0 auto;}
             .moTextBuilderCourtPicker .moTextBuilderOptions{display:grid;
                                                            grid-template-columns:repeat(6,minmax(0,1fr));
                                                            grid-template-rows:1fr 14px;
@@ -673,7 +674,6 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                   flex:0 0 auto;}
             .moTextBuilderTall .moTextBuilderOptions{gap:7px;}
             .moTextBuilderTall .moTextBuilderOption{padding:9px 12px;}
-            .moTextBuilderStaffBlock .moTextBuilderOption,
             .moTextBuilderCourtPicker.moTextBuilderTall .moTextBuilderOption{font-size:16px;
                                                                             line-height:1.2;
                                                                             padding:5px 8px;}
