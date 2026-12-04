@@ -88,10 +88,17 @@ function textBuilderInfographicCourtGroups(text) {
 }
 function textBuilderUpcomingLocation(location) {
   const phonePattern = /(?:\(\d{3}\)\s*|\b\d{3}[-. ])\d{3}[-. ]\d{4}(?:\s*(?:ext\.?|x)\s*\d+)?/i;
-  if (!location || phonePattern.test(location)) return location;
+  if (!location) return location;
   const [title,...notes] = location.split('\n');
+  const inlinePhone = title.match(phonePattern);
+  if (inlinePhone?.index === 0) return location;
+  if (inlinePhone) {
+    const court = title.slice(0,inlinePhone.index).replace(/\s+-\s*$/,'').trimEnd();
+    return [court,title.slice(inlinePhone.index),...notes].join('\n');
+  }
+  if (notes.some(note => phonePattern.test(note))) return location;
   const phone = getMunicipalityHeaderForSummary(title).match(phonePattern)?.[0];
-  return [phone ? `${title} - ${phone}` : title,...notes].join('\n');
+  return [title,...(phone ? [phone] : []),...notes].join('\n');
 }
 function textBuilderInfographicSplitUpcoming(text,upcomingOnly = false) {
   const lines = String(text || '').split(/\r?\n/);

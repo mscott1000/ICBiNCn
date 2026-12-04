@@ -112,3 +112,17 @@ test('name-search summary uses the Holt contact only for the exact location',()=
     assert.equal(summary.includes(contact),location==='Holt',location);
   }
 });
+
+test('name-search summaries resolve the Case.net DeSoto and Ste Genevieve location names',()=>{
+  const c = setup();
+  c.getWarrantLabelForSummary = ()=>'warrant';
+  for(const [location,header] of [
+    ['DeSoto Municipal','DESOTO MUNICIPAL (OPERATES IN JEFFERSON COUNTY MUNICIPAL) - (636) 797-6265'],
+    ['Ste Genevieve','STE GENEVIEVE - (573) 883-2705 ext. 1'],
+  ]){
+    const row = {location,caseNumber:'123',charge:'Example'};
+    const groups = c.buildOrderedJurisdictionGroups([row]);
+    const summary = c.buildJurisdictionSummarySections(groups.ineligibleJurisdictions).sections;
+    assert.equal(summary[0],header);
+  }
+});

@@ -225,7 +225,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await action('confirmUpcomingDates');
  const upcomingGraphic=page.locator('[data-info-type="ineligible"] svg');
  assert.equal(await upcomingGraphic.locator('[data-info-table]').count(),1);
- assert.match(await upcomingGraphic.textContent(),/Holt - \(660\) 446-3380/);
+ const locationCell=upcomingGraphic.locator('text').filter({hasText:'Holt'});
+ assert.deepEqual(await locationCell.locator('tspan').allTextContents(),['Holt','(660) 446-3380']);
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/The attached image shows what we found./);
  assert.deepEqual(errors,[]);
  console.log('Browser checks passed: embedded Inter loading, font isolation, mixed flow, grouped previews, direct step editing, fixed positions, retained drafts, JPEG/PNG encoding, JPG download, clipboard success/failure, adding steps and panel rendering.');
