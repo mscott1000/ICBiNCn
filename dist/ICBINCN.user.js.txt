@@ -4041,6 +4041,9 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                                                                              display:flex;
                                                                                              align-items:center;
                                                                                              justify-content:center;}
+            .moTextBuilderStaffBlock .moTextBuilderOptions{display:grid;
+                                                          grid-template-columns:repeat(2,minmax(0,1fr));
+                                                          gap:7px;}
             .moTextBuilderStaffBlock .moTextBuilderOption,
             .moTextBuilderResearchBlock .moTextBuilderOption,
             .moTextBuilderCourtsBlock .moTextBuilderOption{text-align:left;}
@@ -4055,6 +4058,7 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                                                                                 margin-top:0;
                                                                                                 margin-bottom:0;}
             #moJsonContent.moTextBuilderContent .moTextBuilderCourtPicker{overflow:auto;}
+            .moTextBuilderCourtPicker{container-type:inline-size;}
             .moTextBuilderCourtPicker .moTextBuilderOptions{display:grid;
                                                            grid-template-columns:repeat(6,minmax(0,1fr));
                                                            grid-template-rows:1fr 14px;
@@ -4207,6 +4211,14 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                   flex:0 0 auto;}
             .moTextBuilderTall .moTextBuilderOptions{gap:7px;}
             .moTextBuilderTall .moTextBuilderOption{padding:9px 12px;}
+            .moTextBuilderStaffBlock .moTextBuilderOption,
+            .moTextBuilderCourtPicker.moTextBuilderTall .moTextBuilderOption{font-size:16px;
+                                                                            line-height:1.2;
+                                                                            padding:5px 8px;}
+            @container (max-width:450px){
+              .moTextBuilderCourtPicker.moTextBuilderTall .moTextBuilderOption{font-size:12px;
+                                                                              padding:2px 4px;}
+            }
             .moTextBuilderTall .moTextBuilderActions{margin-top:auto;}
             .moTextBuilderNote{font-size:12px;
                                color:#475569;
