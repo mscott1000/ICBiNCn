@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ICBiNCn
 // @namespace    http://tampermonkey.net/
-// @version      2.001
+// @version      2.002
 // @updateURL    https://github.com/mscott1000/ICBiNCn/releases/latest/download/ICBiNCn.meta.js
 // @downloadURL  https://github.com/mscott1000/ICBiNCn/releases/latest/download/ICBiNCn.user.js
 // @description  Background Case.net scraper using JSON/XHR endpoints. Navs to search results pages, pulls case data via POST requests, then writes to a persistent log for copying. Now with Track This Case.

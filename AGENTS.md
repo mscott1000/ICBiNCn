@@ -13,7 +13,7 @@ Before making changes that visually alter Jotform table rows or columns, follow 
 
 ## Current userscript release
 
-- Version: `2.001`
+- Version: `2.002`
 - Userscript title: `ICBiNCn`
 
 ## GitHub delivery workflow

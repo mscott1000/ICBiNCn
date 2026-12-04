@@ -14,7 +14,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const footer=await page.locator('#moJsonFooter').boundingBox();
  const versionBox=await homeVersion.boundingBox();
  assert.match(version,/^2\.\d{3}$/);
- assert.equal(await homeVersion.textContent(),version);
+ assert.equal(await homeVersion.textContent(),'v'+version);
+ assert.equal(await homeVersion.evaluate(node=>getComputedStyle(node).marginInlineEnd),'3px');
  assert.ok(versionBox.x>footer.x+footer.width/2 && versionBox.x+versionBox.width<=footer.x+footer.width);
  assert.ok(versionBox.y>=footer.y && versionBox.y+versionBox.height<=footer.y+footer.height);
  await page.evaluate(()=>caseyTest.open());assert.equal(await homeVersion.isVisible(),false);assert.equal(await page.locator('#moNameSearchCasey').isVisible(),false,'No baseline figure');

@@ -42,7 +42,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
    const {x,y,width,height}=node.getBoundingClientRect();
    return {x,y,width,height,label:node.textContent,align:getComputedStyle(node).textAlign};
   }));
-  assert.equal(buttons.length,17);
+  assert.equal(buttons.length,21);
   assert.deepEqual(buttons.slice(0,2).map(b=>b.label),['St. Louis County Circuit','City of St. Louis Circuit']);
   assert.equal(buttons[0].y,buttons[1].y);
   assert.ok(Math.abs(buttons[0].width-buttons[1].width)<0.1);
@@ -54,7 +54,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
    const row=buttons.slice(index,index+3);
    assert.ok(row[0].y>buttons[index-1].y);
    assert.ok(row.every(b=>b.y===row[0].y && Math.abs(b.width-row[0].width)<0.1));
-   assert.ok(row[0].x<row[1].x && row[1].x<row[2].x);
+   assert.ok(row.every((button,i)=>i===0 || button.x>row[i-1].x));
   }
   assert.ok(buttons.every(b=>b.align==='center' && Math.abs(b.height-buttons[0].height)<0.1));
  }
