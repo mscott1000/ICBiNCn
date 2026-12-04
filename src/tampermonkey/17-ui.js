@@ -155,6 +155,10 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                justify-content:space-between;
                                gap:8px;}
 
+            #moJsonHomeVersion{margin-inline-start:auto;
+                               color:#64748b;
+                               font:12px/1.4 system-ui,sans-serif;}
+
             #moJsonDock *{box-sizing:border-box;}
 
             .moBlock{background:var(--mo-surface);
@@ -690,6 +694,7 @@ function buildHelpImageHtml() {const urls = (HELP_IMAGE_URLS || []).filter(Boole
                               if (!urls.length) return '';
                               return `\n\n<div id="moJsonHelpImages">${urls.map((url,idx) => `<figure class="moHelpImageWrap"><img class="moHelpImage" src="${escapeHtml(url)}" alt="Help image ${idx + 1}" loading="lazy" /><figcaption>Image ${idx + 1}</figcaption></figure>`).join('')}</div>`;}
 
+const userscriptVersion = typeof GM_info !== 'undefined' ? GM_info.script?.version || '' : '';
 const dock = document.createElement('div');
 dock.id = 'moJsonDock';
 dock.className = 'moHidden';
@@ -713,6 +718,7 @@ dock.innerHTML = `
         <button class="moBtn" id="moJsonStop">Stop All</button>
         <button class="moBtn" id="moJsonClear">Clear Log</button>
       </div>
+      <span id="moJsonHomeVersion" hidden aria-label="Installed version ${escapeHtml(userscriptVersion)}">${escapeHtml(userscriptVersion)}</span>
     </div>
   </div>
 `;
@@ -731,7 +737,7 @@ const helpPanelTemplate = `
   <button id="moJsonHelpClose" title="Close Help">×</button>
   <img id="moJsonHelpLogo" src="${escapeHtml(LOGO_CASEY_IMAGE)}" alt="ICBiNCn Casey logo" />
   <div id="moJsonHelpHeading">FAQ / Tips</div>
-  <div id="moJsonHelpVersion">Version ${escapeHtml(typeof GM_info !== 'undefined' ? GM_info.script?.version || 'unavailable' : 'unavailable')}</div>
+  <div id="moJsonHelpVersion">Version ${escapeHtml(userscriptVersion || 'unavailable')}</div>
   <div id="moJsonHelpSubheading">Having trouble? Here are some issues related to how the tool works that you might come across:</div>
   <div id="moJsonHelpBody">
 - Only one page of Case.net should be open while the tool is searching - multiple instances of the tool will try to read over each other's shoulder, and they will be bad at it.
@@ -1377,6 +1383,8 @@ function render() {if (typeof syncNameSearchCasey === 'function') syncNameSearch
                    if (caseCount) caseCount.textContent = `Cases Found: ${log.length}`;
                    const countSizer = dock.querySelector('#moJsonCaseCountSizer');
                    if (countSizer) countSizer.textContent = `Copy (${log.length})`;
+                   const homeVersion = dock.querySelector('#moJsonHomeVersion');
+                   if (homeVersion) homeVersion.hidden = appView !== 'home' || !userscriptVersion;
                    const nav = dock.querySelector('#moJsonNavButtons');
                    const actions = dock.querySelector('#moJsonActionButtons');
                    if (nav) nav.innerHTML = appView === 'home' ? '' : '<button class="moBtn" id="moJsonBackBtn">Home</button><button class="moBtn" id="moJsonHelpBtn">Help</button>';

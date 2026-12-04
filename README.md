@@ -15,14 +15,32 @@ This repository keeps the CaseNet userscript and supporting research materials o
 - `data/reference/` — static reference artifacts used during development.
 - `userscripts/standalone/` — independent helper userscripts outside the main bundle.
 
-## Update workflow
+## Install or update
 
-1. Edit the relevant file(s) in `src/tampermonkey/`.
-2. Rebuild the single-file output:
+New users can open the [Install / Update ICBiNCn link](https://github.com/mscott1000/ICBiNCn/releases/latest/download/ICBiNCn.user.js), confirm in Tampermonkey, and refresh Case.net. Tampermonkey checks that release for future updates when update checks are enabled.
+
+For one existing installation, first export a Tampermonkey backup that includes script storage. Replace the old script's contents in its existing Tampermonkey editor with the current `dist/ICBINCN.user.js.txt`, save, and refresh Case.net. Confirm that settings still work and exactly one ICBiNCn entry is enabled. Old paste-installed copies have a dated name and a higher numeric version, so the install link may create a separate entry. Pilot the migration before sharing the link widely.
+
+## Publish the next release
+
+1. Edit the source files, then increase `@version` in `src/tampermonkey/00-preamble.js` (for example, from `2.001` to `2.002`). Update the release entry in `AGENTS.md`. Keep the name, namespace, and update URLs unchanged.
+2. Build and test:
+
    ```bash
-   python scripts/build_tampermonkey.py
+   python scripts/build_tampermonkey.py --release-dir /tmp/icbincn-release
+   node --check /tmp/icbincn-release/ICBiNCn.user.js
+   node --test tests/*.test.cjs
    ```
-3. Copy the contents of `dist/ICBINCN.user.js.txt` into the browser extension when you want to publish an update.
+
+3. Commit the source and regenerated `dist/ICBINCN.user.js.txt`. Open a PR and verify the approved release commit. Build again from the commit you will release.
+4. Publish the two assets together. Replace `2.002` with the version you are releasing and run this from that approved, pushed commit:
+
+   ```bash
+   gh release create v2.002 /tmp/icbincn-release/ICBiNCn.{user,meta}.js \
+     --target "$(git rev-parse HEAD)" --title "ICBiNCn 2.002" --generate-notes --latest
+   ```
+
+5. Open the install link in Chrome and check the version at the bottom right of the ICBiNCn home pane. To test automatic delivery, start with the previous URL-enabled version in a test profile and have Tampermonkey check for updates.
 
 ## Source map
 
