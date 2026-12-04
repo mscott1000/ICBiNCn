@@ -885,7 +885,7 @@ function textBuilderHasEligible() {return String(textBuilderState.data.eligibleC
 function textBuilderHasIneligible() {return textBuilderPopulatedReasons().length > 0;}
 function textBuilderSeatbeltExplanation() {
   return textBuilderHasEligible() && (textBuilderState.data.researchType === 'CanDo + Can’tDo' || textBuilderState.data.workflow === 'walkInDropIn')
-    ? 'You also have a Florissant seatbelt case, which must be handled separately. Please see the attached image for details.\n\nThe Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.'
+    ? 'You also have a Florissant seatbelt case, which must be handled separately. The Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.'
     : 'You have a Florissant seatbelt case, which must be handled separately. Please see the attached image for details.\n\nThe Court will not recall seatbelt charges through our program. Contact the Florissant clerk for information about handling them independently.';
 }
 function textBuilderSelectedReasons() {

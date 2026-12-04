@@ -218,7 +218,7 @@ test('private-attorney sections list full title-cased names once below their cas
  assert.equal(c.textBuilderInfographicCaseEntry('- 123: Charge - warrant, attorney Michelle Funkenbusch').attorney,'');
 });
 
-test('upcoming dates use the existing table and add known phones without changing court titles',()=>{
+test('upcoming dates use the existing table and add known phones on a separate line without changing court titles',()=>{
  const c=setup({researchType:'Can’tDo: Only Upcoming Dates Found'});
  const date='12/10/2026; 9:00 AM (for CASE-123)';
  c.textBuilderState.data.multipleUpcomingDates=`Glendale Municipal Court
@@ -237,5 +237,12 @@ ${date}`;
  assert.deepEqual(only.tables,outOfNetwork.tables);
  assert.equal(only.tables.length,1);
  const locations=only.tables[0].boxes.filter((_,index)=>index%2===1).map(box=>box.text).join('|');
- assert.equal(locations,'Location|Glendale Municipal Court - (314) 909-3003|Holt - (660) 446-3380|Court with no contact|Oakland Municipal - (314) 909-3003');
+ assert.equal(locations,'Location|Glendale Municipal Court\n(314) 909-3003|Holt\n(660) 446-3380|Court with no contact|Oakland Municipal\n(314) 909-3003');
+});
+
+test('upcoming locations retain parentheticals in titles and preserve phone formatting',()=>{
+ const c=setup();
+ assert.equal(c.textBuilderUpcomingLocation('Manchester Municipal - (636)207-2832'),'Manchester Municipal\n(636)207-2832');
+ assert.equal(c.textBuilderUpcomingLocation('DeSoto Municipal (Operates in Jefferson County Municipal) - (636) 797-6265'),'DeSoto Municipal (Operates in Jefferson County Municipal)\n(636) 797-6265');
+ assert.equal(c.textBuilderUpcomingLocation('Ste Genevieve'),'Ste Genevieve\n(573) 883-2705 ext. 1');
 });

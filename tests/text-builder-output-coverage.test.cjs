@@ -36,7 +36,9 @@ test('all eight reasons share omission decisions across mixed, multiple and Walk
 });
 test('seatbelt explanation changes with actual eligible content; CanDo Everything ignores old seatbelt fields',()=>{
  const c=setup({researchType:'CanDo + Can’tDo',eligibleCases:entry,multipleReasons:['Florissant Seatbelt'],multipleFlorissantSeatbelt:entry});
- assert.match(c.textBuilderBuildMessage(),/after we hear back on the cases we submit/);
+ const seatbelt='You also have a Florissant seatbelt case, which must be handled separately. The Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.';
+ assert.ok(c.textBuilderBuildMessage().includes(seatbelt));
+ assert.ok(!c.textBuilderBuildMessage().includes('Please see the attached image for details.'));
  c.textBuilderState.data.eligibleCases='';assert.match(c.textBuilderBuildMessage(),/Contact the Florissant clerk/);
  c.textBuilderState.data.researchType='CanDo: Everything';c.textBuilderState.data.eligibleCases=entry;c.textBuilderState.data.seatbeltViolations='stale seatbelt';
  assert.equal(c.textBuilderNeedsSeatbeltViolations(),false);assert.ok(!c.textBuilderBuildMessage().includes('seatbelt'));

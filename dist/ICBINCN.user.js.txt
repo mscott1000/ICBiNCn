@@ -11,9 +11,9 @@ To Install: Google and download the Chrome extension “Tampermonkey”. Extensi
 
 To Update: Select All (Ctrl+A on Windows, Cmd+A on Mac), then Copy, open Tampermonkey and open your current “ICBiNCn” script, select and replace ALL of it by pasting, then just above the fresh script click “File” and “Save”. If you have a Case.net page open already, refresh the page.*/
 // ==UserScript==
-// @name         ICBiNCn 12.03
+// @name         ICBiNCn 12.04
 // @namespace    http://tampermonkey.net/
-// @version      2026-12-03
+// @version      2026-12-04
 // @description  Background Case.net scraper using JSON/XHR endpoints. Navs to search results pages, pulls case data via POST requests, then writes to a persistent log for copying. Now with Track This Case.
 // @author       Mason Scott
 // @match        https://www.courts.mo.gov/casenet/*
@@ -2867,6 +2867,7 @@ CREVE COEUR MUNICIPAL - (314) 432-8844
 CRYSTAL LAKE PARK (OPERATES IN FRONTENAC MUNICIPAL) - (314) 994-3204
 DELLWOOD MUNICIPAL - (314) 521-4339
 DES PERES MUNICIPAL - (314) 835-6117
+DESOTO MUNICIPAL (OPERATES IN JEFFERSON COUNTY MUNICIPAL) - (636) 797-6265
 EDMUNDSON MUNICIPAL (OPERATES IN ST. ANN MUNICIPAL) - (314) 428-6811 EXT 5
 ELLISVILLE MUNICIPAL - (636) 227-3729
 EUREKA MUNICIPAL - (636) 549-1828
@@ -2978,6 +2979,7 @@ ST. LOUIS COUNTY CIRCUIT, DIV 67 - Judge MISTY WATSON - - Court Clerk: (314) 615
 ST. LOUIS COUNTY CIRCUIT, DIV 68 - Judge VACANT - - Court Clerk: (314) 615-1568 - -
 ST. LOUIS COUNTY MUNICIPAL - FRESH START FRIDAYS
 ST. GENEVIEVE MUNICIPAL - (573)883-2705
+STE GENEVIEVE - (573) 883-2705 ext. 1
 ST. GEORGE (OPERATES IN ST. LOUIS COUNTY MUNICIPAL) - FRESH START FRIDAYS
 ST. PETERS MUNICIPAL - (314) 279-8280
 TOWN AND COUNTRY MUNICIPAL - (314) 432-1420
@@ -4418,7 +4420,7 @@ function textBuilderHasEligible() {return String(textBuilderState.data.eligibleC
 function textBuilderHasIneligible() {return textBuilderPopulatedReasons().length > 0;}
 function textBuilderSeatbeltExplanation() {
   return textBuilderHasEligible() && (textBuilderState.data.researchType === 'CanDo + Can’tDo' || textBuilderState.data.workflow === 'walkInDropIn')
-    ? 'You also have a Florissant seatbelt case, which must be handled separately. Please see the attached image for details.\n\nThe Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.'
+    ? 'You also have a Florissant seatbelt case, which must be handled separately. The Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.'
     : 'You have a Florissant seatbelt case, which must be handled separately. Please see the attached image for details.\n\nThe Court will not recall seatbelt charges through our program. Contact the Florissant clerk for information about handling them independently.';
 }
 function textBuilderSelectedReasons() {
@@ -5050,10 +5052,17 @@ function textBuilderInfographicCourtGroups(text) {
 }
 function textBuilderUpcomingLocation(location) {
   const phonePattern = /(?:\(\d{3}\)\s*|\b\d{3}[-. ])\d{3}[-. ]\d{4}(?:\s*(?:ext\.?|x)\s*\d+)?/i;
-  if (!location || phonePattern.test(location)) return location;
+  if (!location) return location;
   const [title,...notes] = location.split('\n');
+  const inlinePhone = title.match(phonePattern);
+  if (inlinePhone?.index === 0) return location;
+  if (inlinePhone) {
+    const court = title.slice(0,inlinePhone.index).replace(/\s+-\s*$/,'').trimEnd();
+    return [court,title.slice(inlinePhone.index),...notes].join('\n');
+  }
+  if (notes.some(note => phonePattern.test(note))) return location;
   const phone = getMunicipalityHeaderForSummary(title).match(phonePattern)?.[0];
-  return [phone ? `${title} - ${phone}` : title,...notes].join('\n');
+  return [title,...(phone ? [phone] : []),...notes].join('\n');
 }
 function textBuilderInfographicSplitUpcoming(text,upcomingOnly = false) {
   const lines = String(text || '').split(/\r?\n/);
