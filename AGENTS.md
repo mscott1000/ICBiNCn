@@ -1,9 +1,5 @@
 # Repository Agent Rules
 
-## Permanent introductory header
-
-Preserve the user-provided block comment in `src/tampermonkey/00-introduction.js` verbatim in every future release. It must remain the first content of `dist/ICBINCN.user.js.txt`, before the Tampermonkey metadata block. Do not remove, rewrite, or relocate it unless the user explicitly requests that change. The build requires this file to be the first source module.
-
 ## Userscript versioning and release
 
 Keep the Tampermonkey name (`ICBiNCn`), namespace, and update URLs stable. Use `2.xxx` for the userscript version and increment it for each published build, including multiple builds on the same day. Rebuild the tracked paste-install bundle when the source changes. Publish GitHub release assets only when the user authorizes a release. Follow the release steps in README.md.
