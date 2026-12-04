@@ -1,0 +1,35 @@
+name: Publish ICBiNCn userscript
+
+on:
+  push:
+    tags:
+      - 'v2.[0-9][0-9][0-9]'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tagged release
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Verify version and build
+        shell: bash
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          version=$(awk '$2 == "@version" { print $3 }' src/tampermonkey/00-preamble.js)
+          test "$GITHUB_REF_NAME" = "v$version"
+          python3 scripts/build_tampermonkey.py --release-dir "$RUNNER_TEMP/icbincn-release"
+          git diff --exit-code -- dist/ICBINCN.user.js.txt
+          node --check "$RUNNER_TEMP/icbincn-release/ICBiNCn.user.js"
+          node --test tests/*.test.cjs
+      - name: Publish the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/icbincn-release"/ICBiNCn.{user,meta}.js \
+            --verify-tag --title "ICBiNCn ${GITHUB_REF_NAME#v}" --generate-notes --latest
