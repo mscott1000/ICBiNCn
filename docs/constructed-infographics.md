@@ -14,7 +14,10 @@ The eligible image contains “Cases we CAN request” and “Next Steps for TIC
 3. Private Attorney
 4. St. Louis County Municipal Court, followed on a new line by `| Fresh Start Fridays - (314) 615-8760 |` (Fresh Start Friday)
 5. Recent FTA, Not a Warrant Yet
-6. Out of TIC Network (Out of Network)
+6. Eligible Court - Not a Warrant
+7. Out of TIC Network (Out of Network)
+
+Use **Eligible Court - Not a Warrant** for holds, fines, or open cases without a warrant in a court Tap In works with. The reason is available on its own and in the shared reason picker.
 
 Both images have no surrounding editor headings or card frames, and both section headings are centered. Each case heading has a thin text-width underline. Each next-step heading has a full-width demarcation below it, without a direct text underline. Both layouts use larger bold headings, muted uppercase court labels, and fine separators between groups. The eligible case panel is pale green; the ineligible panel is pale blush.
 

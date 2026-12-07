@@ -257,6 +257,14 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const locationCell=upcomingGraphic.locator('text').filter({hasText:'Holt'});
  assert.deepEqual(await locationCell.locator('tspan').allTextContents(),['Holt','(660) 446-3380']);
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/The attached image shows what we found./);
+ await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
+ await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Anna');
+ await action('chooseResearchType','Can’tDo: Eligible Court - Not a Warrant');
+ await page.locator('[data-tb-input="ineligibleCases"]').fill('FLORISSANT MUNICIPAL - (314) 921-3322\n- 888: Example - open (no warrant found)');
+ await action('confirmIneligible');
+ const noWarrantImage=page.locator('[data-info-type="ineligible"] svg');
+ assert.match(await noWarrantImage.textContent(),/Eligible Court - Not a Warrant/);
+ assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/we found no warrants for those cases/);
  assert.deepEqual(errors,[]);
  console.log('Browser checks passed: embedded Inter loading, font isolation, mixed flow, grouped previews, direct step editing, fixed positions, retained drafts, JPEG/PNG encoding, JPG download, clipboard success/failure, adding steps and panel rendering.');
  } finally {await browser.close();}

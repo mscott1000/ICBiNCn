@@ -10,7 +10,7 @@ function setup(data={}){
 }
 const entry='FLORISSANT MUNICIPAL - (314) 921-3322\n- CASE-123: Example charge - warrant - hold placed on license';
 test('every individual reason keeps its case input in the image and out of the outgoing prose',()=>{
- for(const [path,key] of [['Private Attorney','privateAttorneyCases'],['Out of Network','ineligibleCases'],['Repeat Attempt','ineligibleCases'],['Fresh Start Friday','ineligibleCases'],['Initial Warrant','ineligibleCases'],['Recent FTA, Not a Warrant Yet','ineligibleCases']]){
+ for(const [path,key] of [['Private Attorney','privateAttorneyCases'],['Out of Network','ineligibleCases'],['Eligible Court - Not a Warrant','ineligibleCases'],['Repeat Attempt','ineligibleCases'],['Fresh Start Friday','ineligibleCases'],['Initial Warrant','ineligibleCases'],['Recent FTA, Not a Warrant Yet','ineligibleCases']]){
   const c=setup({researchType:'Can’tDo: '+path,[key]:entry,ftaDate:'11/01/2026',remainingIneligibleCases:'obsolete input'});
   const message=c.textBuilderBuildMessage(),sources=c.textBuilderInfographicSources();
   assert.ok(!message.includes('CASE-123'),path);assert.ok(!message.includes('obsolete input'));
@@ -18,18 +18,18 @@ test('every individual reason keeps its case input in the image and out of the o
   c.textBuilderState.data[key]=' ';assert.equal(c.textBuilderInfographicSources().length,0);
  }
 });
-test('all eight reasons share omission decisions across mixed, multiple and Walk-In flows',()=>{
+test('all nine reasons share omission decisions across mixed, multiple and Walk-In flows',()=>{
  const c=setup();
  for(const mode of ['multiple','mixed','walkin']){
   const d=c.textBuilderState.data;d.workflow=mode==='walkin'?'walkInDropIn':'postResearch';d.researchType=mode==='mixed'?'CanDo + Can’tDo':"Can'tDo: Multiple Reasons";d.eligibleCases=mode==='multiple'?'':entry;
   const reasons=vm.runInContext('TEXT_BUILDER_MULTIPLE_REASONS',c);d.multipleReasons=reasons.map(r=>r.label);
   for(const r of reasons)d[r.key]=r.key==='multipleUpcomingDates'?'Holt\n12/10/2026; 9:00 AM':entry+' '+r.label;
   const sources=c.textBuilderInfographicSources(),ineligible=sources.find(s=>s.type==='ineligible');
-  assert.equal(ineligible.sections.length,8);assert.equal(sources.length,mode==='multiple'?1:2);
+  assert.equal(ineligible.sections.length,9);assert.equal(sources.length,mode==='multiple'?1:2);
   const text=mode==='walkin'?c.textBuilderDropInIneligibleMessage():c.textBuilderBuildMessage();assert.ok(!text.includes('CASE-123'));assert.ok(text.includes('https://mocourts.webex.com/meet/courtney.whiteside'));
   assert.equal((text.match(/thank you for/g)||[]).length,mode==='mixed'?1:mode==='walkin'?1:0);
   d.multipleFreshStartFriday=' ';d.multipleFlorissantSeatbelt='';
-  assert.equal(c.textBuilderInfographicSources().find(s=>s.type==='ineligible').sections.length,6);
+  assert.equal(c.textBuilderInfographicSources().find(s=>s.type==='ineligible').sections.length,7);
   const without=mode==='walkin'?c.textBuilderDropInIneligibleMessage():c.textBuilderBuildMessage();assert.ok(!without.includes('webex'));assert.ok(!without.includes('seatbelt charges'));
   d.multipleReasons=[];assert.ok(!c.textBuilderInfographicSources().some(s=>s.type==='ineligible'));assert.ok(!c.textBuilderBuildMessage().includes('what we CANNOT assist with'));
  }
@@ -186,4 +186,37 @@ test('only Post-Research Reply adds the case-number closing',()=>{
  assert.ok(!c.textBuilderBuildMessage().includes(closing));
  data.multipleReasons=[];
  assert.ok(!c.textBuilderBuildMessage().includes(closing));
+});
+
+test('eligible court without a warrant has a distinct entry, message, and image section',()=>{
+ const c=setup();
+ const reason='Eligible Court - Not a Warrant';
+ const cases=entry.replace(' - warrant',' - open (no warrant found)');
+ const action=(name,value)=>c.textBuilderMultipleReasonAction(name,value);
+ action('chooseResearchType','Can’tDo: '+reason);
+ assert.equal(c.textBuilderState.screen,'ineligibleDropin');
+ action('confirmIneligible');
+ assert.equal(c.textBuilderState.screen,'ineligibleDropin');
+ c.textBuilderState.data.ineligibleCases=cases;
+ action('confirmIneligible');
+ assert.equal(c.textBuilderState.screen,'message');
+ assert.match(c.textBuilderBuildMessage(),/we found no warrants for those cases/);
+ assert.match(c.textBuilderBuildMessage(),/please share the case number\(s\)\.$/);
+ assert.equal(c.textBuilderInfographicSources()[0].sections[0].title,reason);
+ action('editCaseInformation');
+ assert.equal(c.textBuilderState.screen,'ineligibleDropin');
+
+ action('chooseResearchType',"Can'tDo: Multiple Reasons");
+ for(const label of [reason,'Out of Network']) action('toggleMultipleReason',label);
+ action('confirmMultipleReasons');
+ for(let i=0;i<2;i++){
+  const selected=c.textBuilderSelectedReasons()[c.textBuilderState.data.multipleReasonIndex];
+  c.textBuilderState.data[selected.key]=selected.label===reason?cases:entry;
+  action('confirmMultipleReasonInput');
+ }
+ assert.equal(c.textBuilderState.screen,'message');
+ const [image]=c.textBuilderInfographicSources();
+ assert.equal(image.sections.map(section=>section.title).join('|'),reason+'|Out of TIC Network');
+ assert.equal(image.sections[0].text,cases);
+ assert.match(c.textBuilderBuildMessage(),/we found no warrants for those cases/);
 });

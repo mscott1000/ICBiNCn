@@ -853,6 +853,10 @@ const TEXT_BUILDER_LEGAL_AID_OPTIONS = {
 const TEXT_BUILDER_LEGAL_AID_CATEGORIES = Object.keys(TEXT_BUILDER_LEGAL_AID_OPTIONS);
 
 const TEXT_BUILDER_MULTIPLE_REASONS_PATH = "Can'tDo: Multiple Reasons";
+const TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON = 'Eligible Court - Not a Warrant';
+const TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PATH = 'Can’tDo: '+TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON;
+const TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PLACEHOLDER = 'Enter the summary of cases in eligible Courts where no warrant was found.';
+const TEXT_BUILDER_ELIGIBLE_NO_WARRANT_EXPLANATION = 'We found cases in Courts we work with, but we found no warrants for those cases. Our program can only request a warrant recall.';
 const TEXT_BUILDER_UPCOMING_REASON = 'Only Upcoming Dates Found';
 const TEXT_BUILDER_UPCOMING_PATH = 'Can’tDo: '+TEXT_BUILDER_UPCOMING_REASON;
 const TEXT_BUILDER_UPCOMING_PLACEHOLDER = 'Paste upcoming court dates from Summary, including the court locations.';
@@ -874,6 +878,7 @@ function textBuilderHasOnlyUpcomingReason() {
 
 const TEXT_BUILDER_MULTIPLE_REASONS = [
   {label:'Private Attorney',key:'multiplePrivateAttorney',placeholder:'Enter summary of cases in eligible courts, with private attorney'},
+  {label:TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON,key:'multipleEligibleNoWarrant',placeholder:TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PLACEHOLDER},
   {label:'Out of Network',key:'multipleOutOfNetwork',placeholder:'Enter summary of ineligible cases'},
   {label:'Repeat Attempt',key:'multipleRepeatAttempt',placeholder:'Enter summary of ineligible cases - make sure to identify which cases are repeats'},
   {label:'Fresh Start Friday',key:'multipleFreshStartFriday',placeholder:'Enter summary of Fresh Start Friday cases'},
@@ -882,7 +887,7 @@ const TEXT_BUILDER_MULTIPLE_REASONS = [
   {label:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt',placeholder:'Enter case summary for the Florissant seatbelt charge(s)'},
   {label:TEXT_BUILDER_UPCOMING_REASON,key:'multipleUpcomingDates',placeholder:TEXT_BUILDER_UPCOMING_PLACEHOLDER}
 ];
-const TEXT_BUILDER_MULTIPLE_OUTPUT_ORDER = ['Repeat Attempt','Initial Warrant','Private Attorney','Fresh Start Friday','Recent FTA','Out of Network','Florissant Seatbelt'];
+const TEXT_BUILDER_MULTIPLE_OUTPUT_ORDER = ['Repeat Attempt','Initial Warrant','Private Attorney','Fresh Start Friday','Recent FTA',TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON,'Out of Network','Florissant Seatbelt'];
 function textBuilderFreshStartFridaysBody() {return `I saw you mentioned St. Louis County. We found a warrant in the St. Louis County MUNICIPAL Court, which has a warrant program called 'Fresh Start Friday':
 
 Fresh Start Friday is a virtual court hearing, allowing those with warrants in the St. Louis County Municipal Court to log in and request a recall and a new court date without fear of arrest. This virtual docket is at 10:00 AM every Friday, except holidays. This link will take you to the virtual courtroom:
@@ -892,6 +897,7 @@ You can call the St. Louis County Municipal Court at (314) 615-8760.`;}
 function textBuilderFreshStartFridaysMessage() {return `Hello, this is ${textBuilderState.data.staff} with the Tap In Center, thank you for filling out the intake!\n\n${textBuilderFreshStartFridaysBody()}`;}
 function textBuilderMultipleReasonText(reason) {
   if (!String(textBuilderState.data[reason.key] || '').trim()) return '';
+  if (reason.label === TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON) return TEXT_BUILDER_ELIGIBLE_NO_WARRANT_EXPLANATION;
   if (reason.label === 'Fresh Start Friday') return textBuilderFreshStartFridaysBody();
   if (reason.label === 'Florissant Seatbelt') return textBuilderSeatbeltExplanation();
   return '';
@@ -957,6 +963,14 @@ function textBuilderOutputAction(action,value) {
 }
 function textBuilderMultipleReasonAction(action,value) {
   if (textBuilderOutputAction(action,value)) return true;
+  if (action === 'chooseResearchType' && value === TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PATH) {
+    textBuilderSet('ineligibleDropin',{researchType:value,ineligiblePlaceholder:TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PLACEHOLDER});
+    return true;
+  }
+  if (action === 'confirmIneligible' && textBuilderState.data.researchType === TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PATH) {
+    textBuilderSet('message');
+    return true;
+  }
   if (action === 'chooseResearchType' && value === TEXT_BUILDER_UPCOMING_PATH) {
     textBuilderSet('upcomingDatesInput',{researchType:value});
     return true;
@@ -1110,6 +1124,7 @@ function textBuilderBuildMessage() {
 function textBuilderMessageBody() {const d = textBuilderState.data;
                                     if (d.researchType === TEXT_BUILDER_UPCOMING_PATH || (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH && textBuilderHasOnlyUpcomingReason())) return textBuilderUpcomingOnlyMessage();
                                     if (d.researchType === TEXT_BUILDER_MULTIPLE_REASONS_PATH) return textBuilderMultipleReasonsMessage();
+                                    if (d.researchType === TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PATH) return `Hello, this is ${d.staff} with the Tap In Center, thank you for filling out our intake form.\n\n${TEXT_BUILDER_ELIGIBLE_NO_WARRANT_EXPLANATION}`+textBuilderOptionalBlock(d.ineligibleCases,()=> ' The attached image shows what we found.');
                                     if (d.workflow === 'followUpReady' && d.followUpDay === 'Today is Monday') return `Thank you, we should have everything we need. You do NOT need to come in-person to the Tap In Center program tomorrow evening - though you are always welcome.\n\nWe will be in touch when we hear from our Court partners, and if the request is granted the Court will mail you a new summons with your court date information. It usually takes the Court one to two weeks to process our requests.`;
                                     if (d.workflow === 'followUpReady' && d.followUpDay === 'Today is Tuesday') return `Thank you, we should have everything we need. You do NOT need to come in-person to the Tap In Center program this evening - though you are always welcome.\n\nWe will be in touch when we hear from our Court partners, and if the request is granted the Court will mail you a new summons with your court date information. It usually takes the Court one to two weeks to process our requests.`;
                                     if (d.workflow === 'followUpReady' && d.followUpDay === 'Today is Wed-Sun') return `Thank you, we should have everything we need. You do NOT need to come in-person to the Tap In Center program Tuesday evening - though you are always welcome.\n\nWe will be in touch when we hear from our Court partners. If the request is granted the Court will mail you a new summons with your court date information. It usually takes the Court one to two weeks to process our requests.`;
@@ -1193,7 +1208,7 @@ function renderTextBuilder() {const dockTitle = dock.querySelector('#moJsonTitle
                               const s = textBuilderState.screen;
                               if (s === 'root') html = textBuilderOptions('', ['Initial Text','Post-Research Reply','Follow-Up','Walk-In Client','Legal Aid Resources'],'chooseRoot',false,true);
                               else if (s === 'staff') html = textBuilderOptions('Tap In Staff',TEXT_BUILDER_STAFF,'chooseStaff',false) + textBuilderActions();
-                              else if (s === 'researchType') html = textBuilderOptions('Post-Research Reply',['CanDo: Everything','CanDo + Can’tDo',TEXT_BUILDER_MULTIPLE_REASONS_PATH,'Can’tDo: Private Attorney','Can’tDo: Out of Network','Can’tDo: Repeat Attempt','Can’tDo: Fresh Start Friday','Can’tDo: Initial Warrant','Can’tDo: Recent FTA, Not a Warrant Yet',TEXT_BUILDER_UPCOMING_PATH,'Nothing Found'],'chooseResearchType',false,false,true) + textBuilderActions();
+                              else if (s === 'researchType') html = textBuilderOptions('Post-Research Reply',['CanDo: Everything','CanDo + Can’tDo',TEXT_BUILDER_MULTIPLE_REASONS_PATH,'Can’tDo: Private Attorney',TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PATH,'Can’tDo: Out of Network','Can’tDo: Repeat Attempt','Can’tDo: Fresh Start Friday','Can’tDo: Initial Warrant','Can’tDo: Recent FTA, Not a Warrant Yet',TEXT_BUILDER_UPCOMING_PATH,'Nothing Found'],'chooseResearchType',false,false,true) + textBuilderActions();
                               else if (s === 'multipleReasons') html = textBuilderOptions("Can'tDo Reason(s)",TEXT_BUILDER_MULTIPLE_REASONS.map(reason => reason.label),'toggleMultipleReason',true,false,true) + textBuilderActions('confirmMultipleReasons');
                               else if (s === 'multipleReasonInput') {const reason = textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex];
                                 html = `<div class="moBlock moTextBuilderReasonHeader"><h3>${escapeHtml(reason.label)}</h3></div>` + textBuilderTextarea(reason.label,reason.placeholder,'confirmMultipleReasonInput',reason.key);}
