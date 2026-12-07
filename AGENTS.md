@@ -12,6 +12,16 @@ Before making changes that visually alter Jotform table rows or columns, follow 
 - Version: `2.003`
 - Userscript title: `ICBiNCn`
 
+## Last public userscript release
+
+- Public version: [`v2.003`](https://github.com/mscott1000/ICBiNCn/releases/tag/v2.003)
+- Published: `2026-12-04T22:52:11Z`
+- Release commit: `8354f81df8c8516bf861b5a6eda22268efd1e473`
+
+Before reporting delivery of any project change, check GitHub's latest public release with `gh release view --json tagName,publishedAt,url`. Include a **Last public release** line with the verified tag and publication time in the final response. If the check fails, identify the recorded value as last verified.
+
+Refresh this record whenever the latest public release changes. For a new release, wait for successful publication and verify the public update metadata and script before recording GitHub's `publishedAt` timestamp and the commit referenced by the release tag. Commit the record as a documentation update after publication. An ordinary commit, PR merge, version bump, or tag push does not by itself change this record.
+
 ## GitHub delivery workflow
 
 For completed, verified changes, commit and push a feature branch, then open a pull request against the default branch ready for review (`draft: false`; omit `--draft` with `gh pr create`). Use a final descriptive title without a `[WIP]` prefix. Drafts are only for work explicitly requested as draft or unfinished. If an existing PR is a draft and the work is complete, mark it ready for review automatically.
