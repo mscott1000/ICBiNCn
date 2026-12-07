@@ -43,6 +43,8 @@ Both images keep case content and headings read-only. “Next Steps for TIC” s
 
 **Copy Image** copies a rendered PNG through the browser's image clipboard. Browser clipboard permission may be required; errors appear below the controls. **Download for Email** downloads the edited image as a high-resolution JPEG. Entry-field placeholders and editing controls are omitted from exports. Images render locally using the bundled Inter typeface: regular for case text and next steps, bold for headings and court labels. Inter loads from embedded font bytes before layout or export; no network font request or locally installed Inter is required. If loading fails, the UI reports the error instead of generating an image with a substitute font. The preview protects Inter typography from host-page CSS so font family, size, weight, and spacing match Canvas exports.
 
+**Reset image**, to the right of **Reset message**, restores the default next steps and removes extra steps while keeping the current case summaries and message text. In Walk-In with two message panes, each button resets its corresponding image. With a single message and two images, the button resets both.
+
 Each image has an independent draft. Edits survive message rerendering, such as toggling case-data display. Changing the source summaries regenerates the affected image. Drafts last for the current Text Builder session and are not persisted across page reloads.
 
 ## Validation

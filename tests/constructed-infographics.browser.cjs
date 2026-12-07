@@ -205,6 +205,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async()=>{throw new Error('Permission denied');}}});});
  await eligibleCard.locator('[data-info-action="copy"]').click();await page.waitForFunction(()=>document.querySelector('.moInfographicStatus').textContent.includes('Download for Email'));
  if(process.env.INFOGRAPHIC_TEST_SCREENSHOT) await page.screenshot({path:process.env.INFOGRAPHIC_TEST_SCREENSHOT});
+ await action('resetImage','main');
+ assert.equal(await page.locator('[data-info-type="eligible"] [data-info-step]').inputValue(),'Update you after Court decision');
+ assert.equal(await page.locator('[data-info-type="ineligible"] [data-info-step]').inputValue(),'Contact each Court clerk for information on cases there');
  // Same message workspace also mounts in the legacy panel.
  await page.evaluate(()=>{appView='home';renderTextBuilder();});assert.equal(await page.locator('#moJsonTextBuilderBody .moInfographicCard').count(),2);
  await page.evaluate(()=>{textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'Can’tDo: Fresh Start Friday',staff:'Anna',ineligibleCases:'ST. LOUIS COUNTY MUNICIPAL - (314) 615-8760 | FRESH START FRIDAYS*\n- 123: Charge - warrant - hold placed on license'}};renderTextBuilder();});
@@ -230,6 +233,17 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'Keep my message');
  assert.ok((await page.locator('[data-info-type="eligible"] svg').textContent()).includes('456: Updated case'));
  await action('resetMessage','main');assert.ok(!(await page.locator('[data-tb-message="main"]').inputValue()).includes('Keep my message'));
+ const resetButtons=page.locator('.moTextBuilderResetActions button');
+ assert.deepEqual(await resetButtons.allTextContents(),['Reset message','Reset image']);
+ assert.ok((await resetButtons.nth(1).boundingBox()).x>(await resetButtons.first().boundingBox()).x);
+ await page.locator('[data-info-action="addStep"]').click();
+ await page.locator('[data-info-step]').last().fill('Extra step');
+ await page.locator('[data-tb-message="main"]').fill('Keep my edited text');
+ await action('resetImage','main');
+ assert.equal(await page.locator('[data-info-step]').count(),1);
+ assert.equal(await page.locator('[data-info-step]').inputValue(),'Update you after Court decision');
+ assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'Keep my edited text');
+ assert.match(await page.locator('[data-info-type="eligible"] svg').textContent(),/456: Updated case/);
  // The root action clears previous workflow data and both Walk-In outputs share the reason selector.
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Anna');
  await page.locator('[data-tb-input="eligibleCases"]').fill('FLORISSANT MUNICIPAL\n- 100: Eligible case - warrant');await action('confirmEligible');
@@ -239,6 +253,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.locator('[data-tb-input="multipleFlorissantSeatbelt"]').fill('FLORISSANT MUNICIPAL\n- 300: Seatbelt - warrant');await action('confirmMultipleReasonInput');
  assert.equal(await page.locator('.moInfographicCard').count(),2);
  assert.equal(await page.locator('[data-tb-message]').count(),2);
+ await page.locator('[data-info-type="ineligible"] [data-info-step]').fill('My ineligible step');
+ await page.locator('[data-info-type="eligible"] [data-info-step]').fill('My eligible step');
+ await action('resetImage','ineligible');
+ assert.equal(await page.locator('[data-info-type="ineligible"] [data-info-step]').inputValue(),'Contact each Court clerk for information on cases there');
+ assert.equal(await page.locator('[data-info-type="eligible"] [data-info-step]').inputValue(),'My eligible step');
  assert.ok((await page.locator('[data-tb-message="ineligible"]').inputValue()).includes('virtual court hearing'));
  assert.ok(!(await page.locator('[data-tb-message="ineligible"]').inputValue()).includes('300: Seatbelt'));
  await page.locator('[data-tb-message="ineligible"]').fill('Edited walk-in ineligible message');await action('copyEditedMessage','ineligible');assert.equal(await page.evaluate(()=>window.copiedText),'Edited walk-in ineligible message');
@@ -265,6 +284,8 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const noWarrantImage=page.locator('[data-info-type="ineligible"] svg');
  assert.match(await noWarrantImage.textContent(),/Eligible Court - Not a Warrant/);
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/we found no warrants for those cases/);
+ await page.evaluate(()=>{textBuilderState.data={workflow:'initial',staff:'Anna'};renderTextBuilder();});
+ assert.equal(await page.locator('[data-tb-action="resetImage"]').count(),0);
  assert.deepEqual(errors,[]);
  console.log('Browser checks passed: embedded Inter loading, font isolation, mixed flow, grouped previews, direct step editing, fixed positions, retained drafts, JPEG/PNG encoding, JPG download, clipboard success/failure, adding steps and panel rendering.');
  } finally {await browser.close();}

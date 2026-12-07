@@ -352,6 +352,18 @@ function textBuilderAttachInfographics(target) {
   workspace.append(message,images);
   block.appendChild(workspace);
   for (const card of images.querySelectorAll('.moInfographicCard')) textBuilderBindInfographic(card,sources.find(s => s.type === card.dataset.infoType));
+  for (const resetMessage of message.querySelectorAll('[data-tb-action="resetMessage"]')) {
+    const key = resetMessage.dataset.tbValue;
+    if (key !== 'main' && !sources.some(source => source.type === key)) continue;
+    const resetImage = document.createElement('button');
+    resetImage.type = 'button';
+    resetImage.className = 'moBtn';
+    resetImage.dataset.tbAction = 'resetImage';
+    resetImage.dataset.tbValue = key;
+    resetImage.textContent = 'Reset image';
+    if (key === 'main' && sources.length > 1) resetImage.setAttribute('aria-label','Reset both images');
+    resetMessage.after(resetImage);
+  }
 }
 function textBuilderBindInfographic(card,source) {
   const draft = textBuilderInfographicDraft(source);
