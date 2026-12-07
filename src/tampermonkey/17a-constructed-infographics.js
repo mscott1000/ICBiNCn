@@ -23,6 +23,7 @@ function textBuilderInfographicReasons() {
     {label:'Private Attorney',title:'Private Attorney',path:'Can’tDo: Private Attorney',key:'multiplePrivateAttorney'},
     {label:'Fresh Start Friday',title:'St. Louis County Municipal Court\n| Fresh Start Fridays - (314) 615-8760 |',fixedCourtHeader:true,path:'Can’tDo: Fresh Start Friday',key:'multipleFreshStartFriday'},
     {label:'Recent FTA',title:'Recent FTA, Not a Warrant Yet',path:'Can’tDo: Recent FTA, Not a Warrant Yet',key:'multipleRecentFta'},
+    {label:'Eligible Court - Not a Warrant',title:'Eligible Court - Not a Warrant',path:'Can’tDo: Eligible Court - Not a Warrant',key:'multipleEligibleNoWarrant'},
     {label:'Out of Network',title:'Out of TIC Network',path:'Can’tDo: Out of Network',key:'multipleOutOfNetwork'},
     {label:'Florissant Seatbelt',title:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt'},
     {label:'Only Upcoming Dates Found',path:'Can’tDo: Only Upcoming Dates Found',key:'multipleUpcomingDates',upcomingOnly:true}
