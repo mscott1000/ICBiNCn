@@ -14,9 +14,9 @@ Before making changes that visually alter Jotform table rows or columns, follow 
 
 ## Last public userscript release
 
-- Public version: [`v2.003`](https://github.com/mscott1000/ICBiNCn/releases/tag/v2.003)
-- Published: `2026-12-04T22:52:11Z`
-- Release commit: `8354f81df8c8516bf861b5a6eda22268efd1e473`
+- Public version: [`v2.004`](https://github.com/mscott1000/ICBiNCn/releases/tag/v2.004)
+- Published: `2026-12-07T17:35:51Z`
+- Release commit: `b43edab7592d9fbfc2d9804932eda2993cce967f`
 
 Before reporting delivery of any project change, check GitHub's latest public release with `gh release view --json tagName,publishedAt,url`. Include a **Last public release** line with the verified tag and publication time in the final response. If the check fails, identify the recorded value as last verified.
 
