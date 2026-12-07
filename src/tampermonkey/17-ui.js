@@ -672,6 +672,9 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                   justify-content:space-between;
                                   margin-top:auto;
                                   flex:0 0 auto;}
+            .moTextBuilderResetActions{display:flex;
+                                       flex-wrap:wrap;
+                                       gap:8px;}
             .moTextBuilderTall .moTextBuilderOptions{gap:7px;}
             .moTextBuilderTall .moTextBuilderOption{padding:9px 12px;}
             .moTextBuilderCourtPicker.moTextBuilderTall .moTextBuilderOption{font-size:16px;
@@ -924,7 +927,7 @@ function textBuilderMessageDraft(key,base) {
 function textBuilderMessageEditor(key,base,id) {
   base = textBuilderLimitMessage(base);
   const draft = textBuilderMessageDraft(key,base);
-  return `<textarea class="moTextBuilderMessage" id="${id}" data-tb-message="${key}" aria-label="Constructed ${key === 'main' ? '' : key+' '}message">${escapeHtml(draft.text)}</textarea><div class="moTextBuilderActions"><button class="moBtn" data-tb-action="copyEditedMessage" data-tb-value="${key}">Copy Message</button><button class="moBtn" data-tb-action="resetMessage" data-tb-value="${key}">Reset message</button></div>`;
+  return `<textarea class="moTextBuilderMessage" id="${id}" data-tb-message="${key}" aria-label="Constructed ${key === 'main' ? '' : key+' '}message">${escapeHtml(draft.text)}</textarea><div class="moTextBuilderActions"><button class="moBtn" data-tb-action="copyEditedMessage" data-tb-value="${key}">Copy Message</button><span class="moTextBuilderResetActions"><button class="moBtn" data-tb-action="resetMessage" data-tb-value="${key}">Reset message</button></span></div>`;
 }
 function textBuilderOutputAction(action,value) {
   const d = textBuilderState.data;
@@ -936,6 +939,13 @@ function textBuilderOutputAction(action,value) {
   }
   if (action === 'copyEditedMessage') {GM_setClipboard(d.messageDrafts?.[value]?.text || '','text');uiStatus('Text Builder message copied to clipboard');return true;}
   if (action === 'resetMessage') {if (d.messageDrafts) delete d.messageDrafts[value];renderTextBuilder();return true;}
+  if (action === 'resetImage') {
+    for (const source of textBuilderInfographicSources()) {
+      if (d.infographicDrafts && (value === 'main' || value === source.type)) delete d.infographicDrafts[source.type];
+    }
+    renderTextBuilder();
+    return true;
+  }
   if (action === 'editCaseInformation') {
     if (d.workflow === 'walkInDropIn' || ['CanDo: Everything','CanDo + Can’tDo'].includes(d.researchType)) textBuilderSet('eligibleDropin');
     else if (d.researchType === TEXT_BUILDER_UPCOMING_PATH) textBuilderSet('upcomingDatesInput');
