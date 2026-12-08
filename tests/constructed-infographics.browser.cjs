@@ -286,6 +286,17 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/we found no warrants for those cases/);
  await page.evaluate(()=>{textBuilderState.data={workflow:'initial',staff:'Anna'};renderTextBuilder();});
  assert.equal(await page.locator('[data-tb-action="resetImage"]').count(),0);
+ await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
+ await action('chooseRoot','Follow-Up');await action('chooseFollowUp','New Court Date');await action('chooseStaff','Anna');
+ await action('toggleCourt','Creve Coeur');await action('toggleCourt','Kirkwood');await action('confirmCourts');
+ await page.locator('[data-tb-input="newCourtDate"]').fill('Creve Coeur Municipal: January 7\nKirkwood Municipal: January 8');
+ await action('confirmNewCourtDate');
+ assert.deepEqual(await page.locator('[data-tb-action="chooseCreveCoeurHearingType"]').allTextContents(),['In-Person','Virtual']);
+ await action('chooseCreveCoeurHearingType','Virtual');
+ await page.locator('[data-tb-input="creveCoeurMeetingId"]').fill('123 456 789');
+ await action('confirmCreveCoeurMeetingId');
+ const virtualMessage=await page.locator('[data-tb-message="main"]').inputValue();
+ assert.ok(virtualMessage.includes('Creve Coeur Municipal: January 7\nThis hearing is VIRTUAL: Site: www.webex.com | Meeting ID: 123 456 789 | Password: CREVECOUERCOURT\n\nKirkwood Municipal: January 8'));
  assert.deepEqual(errors,[]);
  console.log('Browser checks passed: embedded Inter loading, font isolation, mixed flow, grouped previews, direct step editing, fixed positions, retained drafts, JPEG/PNG encoding, JPG download, clipboard success/failure, adding steps and panel rendering.');
  } finally {await browser.close();}

@@ -929,6 +929,10 @@ function textBuilderMessageEditor(key,base,id) {
   const draft = textBuilderMessageDraft(key,base);
   return `<textarea class="moTextBuilderMessage" id="${id}" data-tb-message="${key}" aria-label="Constructed ${key === 'main' ? '' : key+' '}message">${escapeHtml(draft.text)}</textarea><div class="moTextBuilderActions"><button class="moBtn" data-tb-action="copyEditedMessage" data-tb-value="${key}">Copy Message</button><span class="moTextBuilderResetActions"><button class="moBtn" data-tb-action="resetMessage" data-tb-value="${key}">Reset message</button></span></div>`;
 }
+function textBuilderNewCourtDateEntries(value) {
+  return String(value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+function textBuilderIsCreveCoeurDate(entry) {return /\bCreve\s+Coeur\b/i.test(entry);}
 function textBuilderOutputAction(action,value) {
   const d = textBuilderState.data;
   const fail = message => {uiStatus(message);return true;};
@@ -965,8 +969,28 @@ function textBuilderOutputAction(action,value) {
   }
   if (action === 'confirmIneligible' && !String(d.ineligibleCases || '').trim()) return fail('Enter the case summary.');
   if (action === 'confirmCourts' && !(d.courts || []).length) return fail('Select at least one Court.');
-  if (['confirmNewCourtDate','confirmFtaDate','confirmAddress'].includes(action)) {
-    const key = {confirmNewCourtDate:'newCourtDate',confirmFtaDate:'ftaDate',confirmAddress:'address'}[action];
+  if (action === 'confirmNewCourtDate') {
+    if (!textBuilderNewCourtDateEntries(d.newCourtDate).length) return fail('Enter the requested information.');
+    textBuilderSet((d.courts || []).includes('Creve Coeur') ? 'creveCoeurHearingType' : 'message');
+    return true;
+  }
+  if (action === 'chooseCreveCoeurHearingType') {
+    if (value === 'Virtual' && d.courts.length > 1 && !textBuilderNewCourtDateEntries(d.newCourtDate).some(textBuilderIsCreveCoeurDate)) {
+      return fail('Go back and include Creve Coeur on its court date entry.');
+    }
+    textBuilderSet(value === 'Virtual' ? 'creveCoeurMeetingIdInput' : 'message',{
+      creveCoeurHearingType:value,
+      creveCoeurMeetingId:value === 'Virtual' ? d.creveCoeurMeetingId || '' : ''
+    });
+    return true;
+  }
+  if (action === 'confirmCreveCoeurMeetingId') {
+    if (!String(d.creveCoeurMeetingId || '').trim()) return fail('Enter the Meeting ID.');
+    textBuilderSet('message');
+    return true;
+  }
+  if (['confirmFtaDate','confirmAddress'].includes(action)) {
+    const key = {confirmFtaDate:'ftaDate',confirmAddress:'address'}[action];
     if (!String(d[key] || '').trim()) return fail('Enter the requested information.');
   }
   return false;
@@ -1051,7 +1075,7 @@ function textBuilderBack() {const prev = textBuilderState.history.pop();
                             else {textBuilderState.screen = prev.screen;
                                   textBuilderState.data = prev.data;}
                             renderTextBuilder();}
-function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',upcomingDatesInput:TEXT_BUILDER_UPCOMING_REASON,eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',newCourtDateSeatbelt:'New Court Date, Seatbelt?',newCourtDateSeatbeltInput:'Seatbelt',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
+function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',upcomingDatesInput:TEXT_BUILDER_UPCOMING_REASON,eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',creveCoeurHearingType:'Creve Coeur Hearing Type',creveCoeurMeetingIdInput:'Meeting ID',newCourtDateSeatbelt:'New Court Date, Seatbelt?',newCourtDateSeatbeltInput:'Seatbelt',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
                                   const suffix = map[textBuilderState.screen];
                                   return suffix ? `Text Builder - ${suffix}` : 'Text Builder';}
 function textBuilderOptionBlockClass(title,centered,action) {if (centered) return ' moTextBuilderRootBlock';
@@ -1123,10 +1147,22 @@ function textBuilderDropInEligibleMessage(includeStaffIntro) {
   const intro = includeStaffIntro ? `This is ${textBuilderState.data.staff}, thank you for speaking with me today. The attached image is a summary of the request we are submitting on your behalf.` : 'The attached image contains a summary of the request we are submitting on your behalf.';
   return `${intro}${includeStaffIntro ? '\n\nWe are awaiting the Judge’s decision, which typically takes one to two weeks.' : ''}\n\nThe Court will send mail to the address provided, and we will update you from this phone number when we hear from the clerk. Feel free to text back with questions!`;
 }
-function textBuilderFollowUpNewCourtDateMessage() {const d = textBuilderState.data;
-                                                   const labels = (d.courts || []).map(textBuilderCourtLabel);
-                                                   const courtText = labels.length <= 1 ? `The ${labels[0] || ''} Court has agreed to recall the warrant` : `The ${textBuilderList(labels)} Courts have agreed to recall the warrants`;
-                                                   return `Hello, this is ${d.staff} with the Tap In Center - good news! ${courtText} and you have a NEW COURT DATE:\n\n${d.newCourtDate || ''}\n\nYou MUST appear in-person or a warrant will be issued. The Tap In Center is only able to request this recall ONCE PER CASE.${(d.courts || []).includes('Florissant') ? textBuilderOptionalBlock(d.newCourtDateSeatbeltSummary,(summary) => `\n\nAs a reminder, the seatbelt case is still active:\n\n${summary}\n\nYou can address this by phone or in-person with the Florissant clerk. It is now the only remaining warrant in Florissant, and they can provide options for you.`) : ''}`;}
+function textBuilderFollowUpNewCourtDateMessage() {
+  const d = textBuilderState.data;
+  const courts = d.courts || [];
+  const labels = courts.map(textBuilderCourtLabel);
+  const courtText = labels.length <= 1 ? `The ${labels[0] || ''} Court has agreed to recall the warrant` : `The ${textBuilderList(labels)} Courts have agreed to recall the warrants`;
+  const meetingId = String(d.creveCoeurMeetingId || '').trim();
+  const virtual = courts.includes('Creve Coeur') && d.creveCoeurHearingType === 'Virtual' && meetingId;
+  const dates = textBuilderNewCourtDateEntries(d.newCourtDate).map(entry => {
+    if (!virtual || (courts.length > 1 && !textBuilderIsCreveCoeurDate(entry))) return entry;
+    return `${entry}\nThis hearing is VIRTUAL: Site: www.webex.com | Meeting ID: ${meetingId} | Password: CREVECOUERCOURT`;
+  }).join('\n\n');
+  const attendance = virtual
+    ? `You MUST attend the Creve Coeur hearing virtually${courts.length > 1 ? ' and appear in person for your other court dates' : ''} or a warrant will be issued.`
+    : 'You MUST appear in-person or a warrant will be issued.';
+  return `Hello, this is ${d.staff} with the Tap In Center - good news! ${courtText} and you have a NEW COURT DATE:\n\n${dates}\n\n${attendance} The Tap In Center is only able to request this recall ONCE PER CASE.${courts.includes('Florissant') ? textBuilderOptionalBlock(d.newCourtDateSeatbeltSummary,(summary) => `\n\nAs a reminder, the seatbelt case is still active:\n\n${summary}\n\nYou can address this by phone or in-person with the Florissant clerk. It is now the only remaining warrant in Florissant, and they can provide options for you.`) : ''}`;
+}
 function textBuilderBuildMessage() {
   const message = textBuilderMessageBody();
   return textBuilderState.data.workflow === 'postResearch' ? textBuilderWithCaseNumberClosing(message) : message;
@@ -1236,7 +1272,9 @@ function renderTextBuilder() {const dockTitle = dock.querySelector('#moJsonTitle
                               else if (s === 'followUpReadyDay') html = textBuilderOptions('Ready to Submit',['Today is Monday','Today is Tuesday','Today is Wed-Sun'],'chooseFollowUpReadyDay',false) + textBuilderActions();
                               else if (s === 'newCourtDateSeatbelt') html = `<div class="moBlock">Do we need to remind them of a Florissant seatbelt charge?</div>` + textBuilderOptions('New Court Date, Seatbelt?',['Yes','No'],'chooseNewCourtDateSeatbelt',false) + textBuilderActions();
                               else if (s === 'newCourtDateSeatbeltInput') html = textBuilderTextarea('Seatbelt','Enter case summary for the Florissant seatbelt charge(s)','confirmNewCourtDateSeatbelt','newCourtDateSeatbeltSummary');
-                              else if (s === 'newCourtDateInput') html = textBuilderTextarea('New Court Date','Enter new court date information','confirmNewCourtDate','newCourtDate');
+                              else if (s === 'newCourtDateInput') html = textBuilderTextarea('New Court Date','Enter one court date per line, including the court name for each date.','confirmNewCourtDate','newCourtDate');
+                              else if (s === 'creveCoeurHearingType') html = textBuilderOptions('Creve Coeur Hearing Type',['In-Person','Virtual'],'chooseCreveCoeurHearingType',false) + textBuilderActions();
+                              else if (s === 'creveCoeurMeetingIdInput') html = textBuilderTextarea('Meeting ID','Enter the Creve Coeur Webex Meeting ID','confirmCreveCoeurMeetingId','creveCoeurMeetingId');
                               else if (s === 'message' || s === 'legalAidMessage') {
                                 const dual = textBuilderState.data.workflow === 'walkInDropIn' && textBuilderHasEligible() && textBuilderHasIneligible();
                                 const content = dual
@@ -1314,7 +1352,6 @@ textBuilderPanel.addEventListener('click',(e) => {const action = e?.target?.data
                                                  if (action === 'chooseFollowUpReadyDay') return textBuilderSet('message',{followUpDay:value});
                                                  if (action === 'chooseNewCourtDateSeatbelt') return textBuilderSet(value === 'Yes' ? 'newCourtDateSeatbeltInput' : 'newCourtDateInput',{newCourtDateSeatbeltSummary:''});
                                      if (action === 'confirmNewCourtDateSeatbelt') return textBuilderSet('newCourtDateInput');
-                                     if (action === 'confirmNewCourtDate') return textBuilderSet('message');
                                                  if (action === 'confirmFtaDate') return textBuilderSet('message');
                                                  if (action === 'confirmAddress') return textBuilderSet('message');
                                                  if (action === 'copyMessage') {const key = textBuilderState.data.workflow === 'walkInDropIn' ? (String(textBuilderState.data.eligibleCases || '').trim() ? 'eligibleCaseDataVisible' : 'ineligibleCaseDataVisible') : 'caseDataVisible';
