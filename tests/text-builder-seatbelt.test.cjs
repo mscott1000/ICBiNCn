@@ -9,7 +9,7 @@ function setup(panel) {
   const listeners = {};
   const context = vm.createContext({
     textBuilderState:{screen:'courts',history:[],data:{workflow:'followUpNewCourtDate',staff:'Staff',courts:[]}},
-    renderTextBuilder:()=>{},appView:'text',
+    renderTextBuilder:()=>{},uiStatus:()=>{},appView:'text',
     textBuilderPanel:{addEventListener:(type,fn)=>listeners[type]=fn},
     dock:{addEventListener:(type,fn)=>listeners[type]=fn},
   });
@@ -55,3 +55,43 @@ for (const panel of [false,true]) {
     assert.ok(!c.textBuilderFollowUpNewCourtDateMessage().includes('seatbelt'));
   });
 }
+
+for (const panel of [false,true]) {
+  test(`${panel?'panel':'dock'}: Creve Coeur virtual instructions follow only its date entry`,()=>{
+    const {context:c,click}=setup(panel);
+    c.textBuilderState.data.courts=['Kirkwood','Creve Coeur'];
+    click('confirmCourts');
+    c.textBuilderState.data.newCourtDate='Kirkwood Municipal: January 5\r\n\r\nCreve Coeur Municipal: January 7\n';
+    click('confirmNewCourtDate');
+    assert.equal(c.textBuilderState.screen,'creveCoeurHearingType');
+    click('chooseCreveCoeurHearingType','Virtual');
+    assert.equal(c.textBuilderState.screen,'creveCoeurMeetingIdInput');
+    click('confirmCreveCoeurMeetingId');
+    assert.equal(c.textBuilderState.screen,'creveCoeurMeetingIdInput');
+    c.textBuilderState.data.creveCoeurMeetingId='123 456 789';
+    click('confirmCreveCoeurMeetingId');
+    assert.equal(c.textBuilderState.screen,'message');
+    const message=c.textBuilderFollowUpNewCourtDateMessage();
+    assert.ok(message.includes('Kirkwood Municipal: January 5\n\nCreve Coeur Municipal: January 7\nThis hearing is VIRTUAL: Site: www.webex.com | Meeting ID: 123 456 789 | Password: CREVECOUERCOURT'));
+    assert.ok(message.includes('attend the Creve Coeur hearing virtually and appear in person for your other court dates'));
+    click('back');click('back');
+    click('chooseCreveCoeurHearingType','In-Person');
+    assert.equal(c.textBuilderState.screen,'message');
+    const inPerson=c.textBuilderFollowUpNewCourtDateMessage();
+    assert.ok(inPerson.includes('Kirkwood Municipal: January 5\n\nCreve Coeur Municipal: January 7\n\nYou MUST appear in-person'));
+    assert.ok(!inPerson.includes('Meeting ID'));
+  });
+}
+test('a single Creve Coeur court can use an unlabeled date entry; mixed courts require its name for virtual details',()=>{
+  const {context:c,click}=setup(false);
+  c.textBuilderState.data.courts=['Creve Coeur','Kirkwood'];
+  click('confirmCourts');
+  c.textBuilderState.data.newCourtDate='January 5';
+  click('confirmNewCourtDate');click('chooseCreveCoeurHearingType','Virtual');
+  assert.equal(c.textBuilderState.screen,'creveCoeurHearingType');
+  c.textBuilderState.data.courts=['Creve Coeur'];
+  click('chooseCreveCoeurHearingType','Virtual');
+  c.textBuilderState.data.creveCoeurMeetingId='123456';
+  click('confirmCreveCoeurMeetingId');
+  assert.ok(c.textBuilderFollowUpNewCourtDateMessage().includes('January 5\nThis hearing is VIRTUAL'));
+});

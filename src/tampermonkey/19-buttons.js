@@ -150,7 +150,7 @@
                                      if (action === 'chooseFollowUpReadyDay') return textBuilderSet('message',{followUpDay:value});
                                      if (action === 'chooseNewCourtDateSeatbelt') return textBuilderSet(value === 'Yes' ? 'newCourtDateSeatbeltInput' : 'newCourtDateInput',{newCourtDateSeatbeltSummary:''});
                                      if (action === 'confirmNewCourtDateSeatbelt') return textBuilderSet('newCourtDateInput');
-                                     if (action === 'confirmNewCourtDate' || action === 'confirmFtaDate' || action === 'confirmAddress') return textBuilderSet('message');
+                                     if (action === 'confirmFtaDate' || action === 'confirmAddress') return textBuilderSet('message');
                                      if (action === 'copyMessage') {const key = textBuilderState.data.workflow === 'walkInDropIn' ? (String(textBuilderState.data.eligibleCases || '').trim() ? 'eligibleCaseDataVisible' : 'ineligibleCaseDataVisible') : 'caseDataVisible'; GM_setClipboard(textBuilderFormatCaseData(textBuilderBuildMessage(),key),'text'); return uiStatus('Text Builder message copied to clipboard');}
                                      if (action === 'copyIneligibleMessage') {GM_setClipboard(textBuilderFormatCaseData(textBuilderDropInIneligibleMessage(),'ineligibleCaseDataVisible'),'text'); return uiStatus('Text Builder ineligible cases message copied to clipboard');}
                                      if (action === 'copyEligibleMessage') {GM_setClipboard(textBuilderFormatCaseData(textBuilderDropInEligibleMessage(false),'eligibleCaseDataVisible'),'text'); return uiStatus('Text Builder eligible cases message copied to clipboard');}});
