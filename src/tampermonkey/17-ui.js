@@ -1181,34 +1181,13 @@ function textBuilderMessageBody() {const d = textBuilderState.data;
                                       if (textBuilderHasEligible()) return textBuilderDropInEligibleMessage(true);
                                       return `This is ${d.staff} from Tap In, thank you for speaking with me today. No case information has been entered.`;
                                     }
-                                    if (d.workflow === 'initial') return `Hi, this is ${d.staff}, thank you for contacting the Tap In Center. We assist in recalling warrants for missing a court date in these Courts only:
+                                    if (d.workflow === 'initial') return `Thank you for contacting the Tap In Center. We assist in recalling warrants issued due to missing a court date in an eligible court. The attached image lists the eligible courts that work with our program. If a court is NOT listed, we cannot assist with your case.
 
-St. Louis County Circuit (felony/misdemeanor cases)
-City of St. Louis Circuit (felony/misdemeanor cases)
-Bellerive Acres
-Bridgeton
-City of St. Louis Municipal
-Clayton
-Country Club Hills
-Creve Coeur
-Ferguson
-Florissant
-Glendale
-Hillsdale
-Kirkwood
-Lakeshire
-Manchester
-Normandy
-Oakland
-Richmond Heights
-University City
-Warson Woods
-Webster Groves
+Please follow this link to complete an intake form to apply for assistance if you have a warrant in one of these courts:
 
-To get started, complete our intake form:
 https://www.slcl.org/library-services/tap-in-center/intake-form
 
-We operate in-person every Tuesday 6-8 pm at the Florissant Valley Library Branch (195 S New Florissant Rd). Anyone is welcome to walk in during these hours.`;
+The Tap In Center operates every Tuesday from 6-8 pm at the Florissant Valley Library Branch (195 New Florissant Rd., South). Anyone is welcome to walk in during these hours, text/call 314-669-6185, or email TapInSTL@gmail.com for assistance.`;
                                     if (d.researchType === 'Nothing Found') return `Hello, this is ${d.staff} with the Tap In Center. We were unable to find any criminal or ordinance violation cases in warrant status under the information provided. If you feel this is a mistake, please double check this information for accuracy/typos:`;
                                     if (d.researchType === 'Can’tDo: Recent FTA, Not a Warrant Yet') return `Hello, this is ${d.staff} from the Tap In Center - thank you for filling out our intake form! After researching your record, I was able to find a recent court date of ${d.ftaDate || ''}.
 This has NOT resulted in a warrant yet.

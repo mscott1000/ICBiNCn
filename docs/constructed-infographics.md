@@ -60,3 +60,5 @@ Run `node --test tests/*.test.cjs` for data routing, table status parsing, court
 ## Bundled typeface
 
 `assets/fonts/Inter-Variable.ttf` is derived from Google Fonts’ Inter variable font, with optical size pinned to 14 for consistent SVG and Canvas measurement. Weight remains variable, with 400 and 700 used by the infographic. The original source is https://github.com/google/fonts/tree/main/ofl/inter and the SIL Open Font License is included at `assets/fonts/OFL-Inter.txt`. The userscript embeds the same font bytes directly in its infographic module.
+
+The Initial Infographic headings use Barlow Semi Condensed Bold and ExtraBold. The userscript embeds printable-ASCII subsets for offline export. See [the SIL Open Font License](../assets/fonts/OFL-Barlow-Semi-Condensed.txt).
