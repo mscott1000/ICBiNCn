@@ -289,6 +289,26 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/we found no warrants for those cases/);
  await page.evaluate(()=>{textBuilderState.data={workflow:'initial',staff:'Anna'};renderTextBuilder();});
  assert.equal(await page.locator('[data-tb-action="resetImage"]').count(),0);
+ const initial=page.locator('[data-info-type="initial"]');
+ assert.equal(await initial.locator('svg text[aria-label="Courts Where We Can Assist"]').count(),1);
+ assert.equal(await initial.locator('svg text').count(),23);
+ assert.equal(await initial.locator('svg text[aria-label="Municipal Courts"]').count(),1);
+ assert.equal(await initial.locator('svg text[aria-label="Municipal Courts"]').getAttribute('font-size'),'25');
+ const logoAsset=fs.readFileSync(path.join(__dirname,'../Tap In Center logo .png')).toString('base64');
+ assert.equal(await initial.locator('svg image').getAttribute('href'),'data:image/png;base64,'+logoAsset);
+ const centered=await page.evaluate(()=>{
+  const model=textBuilderState.data.infographicDrafts.initial.model;
+  const measure=textBuilderInfographicMeasure();
+  return model.boxes.filter(box=>box.size===22||box.size===17).every(box=>{
+   const block=model.rectangles.find(rect=>rect.fill==='#ffffff'&&box.x>=rect.x&&box.x+box.width<=rect.x+rect.width&&box.y>=rect.y&&box.y<rect.y+rect.height);
+   return block && Math.abs(box.y+measure.inkCenter(textBuilderInfographicLines(box,measure),box.size,box.bold)-(block.y+block.height/2))<0.01;
+  });
+ });
+ assert.ok(centered);
+ assert.equal(await initial.locator('[data-info-action="addStep"]').count(),0);
+ const initialDownload=page.waitForEvent('download');
+ await initial.locator('[data-info-action="download"]').click();
+ assert.equal((await initialDownload).suggestedFilename(),'initial-infographic.jpg');
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
  await action('chooseRoot','Follow-Up');await action('chooseFollowUp','New Court Date');await action('chooseStaff','Anna');
  await action('toggleCourt','Creve Coeur');await action('toggleCourt','Kirkwood');await action('confirmCourts');

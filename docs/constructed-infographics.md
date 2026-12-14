@@ -7,6 +7,8 @@ Text Builder's Constructed Message screen displays editable infographics beside 
 - **Can'tDo: Multiple Reasons:** ineligible infographic with the selected reason subsections.
 Select **Only Upcoming Dates Found** in the shared reason picker and paste the upcoming-date section from Summary, with or without the section heading.
 
+**Initial Text** includes a separate **Initial Infographic** with the Tap In Center logo and the courts where Tap In can assist. Staff can copy it as a PNG or download it as a JPG.
+
 The eligible image contains “Cases we CAN request.” Court headings come from the entered Summary. The ineligible image contains “Cases we CANNOT request,” with reason headings in this order:
 
 1. Repeat Attempt
