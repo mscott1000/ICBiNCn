@@ -48,6 +48,7 @@ function textBuilderInfographicSources() {
       if (String(text || '').trim()) sources.push({type:'ineligible',sections:[{title:reason.title,text,fixedCourtHeader:Boolean(reason.fixedCourtHeader),...(reason.upcomingOnly ? {upcomingOnly:true} : {})}]});
     }
   }
+  if (sources.length === 2) sources[0].showNextSteps = false;
   return sources;
 }
 function textBuilderInfographicRows(text) {
@@ -60,11 +61,13 @@ function textBuilderInfographicCaseEntry(line) {
   const open = /-\s*open\s*\(no warrant found\)/i.test(text);
   const warrant = /-\s*warrant\b/i.test(text);
   const status = /\s*-\s*(?:open\s*\(no warrant found\)|warrant\b)/i.exec(text);
+  const statusSuffix = status ? text.slice(status.index+status[0].length).replace(/^ and hold placed on license/i,'') : '';
+  const fine = /^, (\d{1,4}\.\d{2}) fine(?=,|$)/.exec(statusSuffix)?.[1] || '';
   let label = status ? text.slice(0,status.index) : text;
   label = label.replace(/\s*(?:[-–—,;]\s*)?hold placed on license\b.*$/i,'').trim();
   const attorneyMatch = /\battorney\s+([\p{Lu}][\p{Lu}\p{M} .’'-]*?)\s*$/u.exec(text);
   const attorney = attorneyMatch ? attorneyMatch[1].trim().toLowerCase().replace(/(^|[\s.’'-])(\p{L})/gu,(_,prefix,letter) => prefix+letter.toUpperCase()) : '';
-  return {attorney,label,warrant:open ? 'No' : warrant ? 'Yes' : '—',license:/hold placed on license/i.test(text) ? 'Yes' : 'No'};
+  return {attorney,label,fine,warrant:open ? 'No' : warrant ? 'Yes' : '—',license:/hold placed on license/i.test(text) ? 'Yes' : 'No'};
 }
 function textBuilderInfographicCourtGroups(text) {
   const groups = [];
@@ -173,14 +176,18 @@ function textBuilderInfographicModel(source,measure) {
   y += 50;
   const upcoming = [];
   let hasUpcoming = false;
-  for (const [index,section] of source.sections.entries()) {
+  const sections = source.sections.map(section => {
     const summary = source.type === 'ineligible' ? textBuilderInfographicSplitUpcoming(section.text,section.upcomingOnly) : {cases:section.text,dates:[]};
+    return {section,summary,groups:textBuilderInfographicCourtGroups(summary.cases)};
+  });
+  const showFines = source.type === 'ineligible' && sections.some(({groups}) => groups.some(group => group.entries.some(entry => entry.fine)));
+  for (const [index,{section,summary,groups}] of sections.entries()) {
     upcoming.push(...summary.dates);hasUpcoming ||= Boolean(summary.hasUpcoming);
     if (!String(summary.cases || '').trim()) continue;
     if (index > 0) {model.sectionRules.push(y);y += 44;}
     if (section.title) add(section.title,36,true,'subheading');
     const attorneyNames = new Set();
-    for (const [groupIndex,group] of textBuilderInfographicCourtGroups(summary.cases).entries()) {
+    for (const [groupIndex,group] of groups.entries()) {
       if (section.title === 'Private Attorney') for (const entry of group.entries) if (entry.attorney) attorneyNames.add(entry.attorney);
       if (groupIndex > 0) y += 24;
       if (!section.fixedCourtHeader) {
@@ -189,7 +196,7 @@ function textBuilderInfographicModel(source,measure) {
       }
       for (const note of group.notes) add(note,18,false);
       if (group.entries.length) {
-        const table = textBuilderInfographicTable(group.entries,y,measure,model.boxes.length,source.type);
+        const table = textBuilderInfographicTable(group.entries,y,measure,model.boxes.length,source.type,showFines);
         model.tables.push(table);
         model.boxes.push(...table.boxes);
         y += table.height + 24;
@@ -205,21 +212,37 @@ function textBuilderInfographicModel(source,measure) {
     model.tables.push(table);model.boxes.push(...table.boxes);y += table.height+24;
   }
   model.caseBottom = Math.max(620,y + 42);
-  y = model.caseBottom + 54;
-  add(source.type === 'eligible' ? 'Next Steps for TIC' : 'Next Steps for You',38,true,'stepsHeading');
-  if (source.type === 'eligible') {
-    add('Update you after Court decision',23,false,'step');
-  } else add('Contact each Court clerk for information on cases there',23,false,'step');
+  model.defaultSteps = [];
+  if (source.showNextSteps !== false) {
+    y = model.caseBottom + 54;
+    add('Next Steps',38,true,'stepsHeading');
+    const defaults = source.type === 'eligible'
+      ? [['eligible',"TIC will update you after the Court's decision"]]
+      : [['clerk','Contact the Court clerk for the above']];
+    const hasSection = title => model.boxes.some(box => box.kind === 'subheading' && box.text === title);
+    if (source.type === 'ineligible' && hasSection(textBuilderInfographicReasons().find(reason => reason.label === 'Fresh Start Friday').title)) {
+      defaults.push(['fresh-start',"Attend StL County Municipal's virtual docket any Friday at 10am"]);
+    }
+    if (source.type === 'ineligible' && hasSection('Florissant Seatbelt')) {
+      defaults.push(['seatbelt','Circle back to the seatbelt case after we hear back on the Florissant cases we submit']);
+    }
+    for (const [key,text] of defaults) {
+      const box = add(text,23,false,'step');
+      box.id = 'default-'+key;
+      model.defaultSteps.push(box.id);
+    }
+  }
   textBuilderInfographicReflow(model,measure);
   return model;
 }
-function textBuilderInfographicTable(entries,y,measure,idStart,kind='ineligible') {
+function textBuilderInfographicTable(entries,y,measure,idStart,kind='ineligible',showFines=false) {
   const warrantWidth = Math.max(184,Math.ceil(measure('Warrant Found?',18,true))+28);
   const licenseWidth = Math.max(168,Math.ceil(measure('License Hold?',18,true))+28);
-  const widths = kind === 'eligible' ? [872] : kind === 'upcoming' ? [560,312] : [872-warrantWidth-licenseWidth,warrantWidth,licenseWidth];
+  const fineWidth = showFines ? 115 : 0;
+  const widths = kind === 'eligible' ? [872] : kind === 'upcoming' ? [560,312] : [872-warrantWidth-licenseWidth-fineWidth,warrantWidth,licenseWidth,...(showFines ? [fineWidth] : [])];
   const table = {kind,x:44,y,width:872,height:0,rows:[],boxes:[],widths};
-  const headers = kind === 'eligible' ? ['Case Number'] : kind === 'upcoming' ? ['Court Date','Location'] : ['Case Number','Warrant Found?','License Hold?'];
-  const rows = [headers,...entries.map(entry => kind === 'eligible' ? [entry.label] : kind === 'upcoming' ? [entry.date,entry.location] : [entry.label,entry.warrant,entry.license])];
+  const headers = kind === 'eligible' ? ['Case Number'] : kind === 'upcoming' ? ['Court Date','Location'] : ['Case Number','Warrant Found?','License Hold?',...(showFines ? ['Fines'] : [])];
+  const rows = [headers,...entries.map(entry => kind === 'eligible' ? [entry.label] : kind === 'upcoming' ? [entry.date,entry.location] : [entry.label,entry.warrant,entry.license,...(showFines ? [entry.fine || ''] : [])])];
   let rowY = y;
   for (const [index,values] of rows.entries()) {
     const header = index === 0;
@@ -257,9 +280,13 @@ function textBuilderInfographicDrawTables(ctx,model) {
   }
 }
 function textBuilderInfographicReflow(model,measure) {
+  if (!model.boxes.some(box => box.kind === 'stepsHeading')) {
+    model.height = model.caseBottom + 18;
+    return;
+  }
   let y = model.caseBottom + 148;
   for (const box of model.boxes.filter(box => box.kind === 'step')) {
-    box.x = 44; box.y = y; box.width = 872;
+    box.x = 44; box.y = y; box.width = 832;
     y += Math.max(80,textBuilderInfographicBoxHeight(box,measure)) + 28;
   }
   model.height = Math.max(700,y + 18);
@@ -273,7 +300,7 @@ function textBuilderInfographicDecorations(model,measure) {
   const width = Math.min(872,Math.max(...textBuilderInfographicLines(title,measure).map(text => measure(text,title.size,true))));
   lines.push({x1:480-width/2,x2:480+width/2,y:title.y+textBuilderInfographicBoxHeight(title,measure)+5,color:'#858b91'});
   // Full-width demarcation beneath the next-step heading; no text-width underline.
-  lines.push({x1:44,x2:916,y:model.caseBottom+122,color:'#d1d5db'});
+  if (model.boxes.some(box => box.kind === 'stepsHeading')) lines.push({x1:44,x2:916,y:model.caseBottom+122,color:'#d1d5db'});
   for (const y of model.sectionRules || []) lines.push({x1:44,x2:916,y,color:'#ddd5d7'});
   return lines;
 }
@@ -282,11 +309,15 @@ function textBuilderInfographicDraft(source) {
   const fingerprint = JSON.stringify(source);
   const drafts = d.infographicDrafts || (d.infographicDrafts = {});
   if (!drafts[source.type] || drafts[source.type].fingerprint !== fingerprint) {
-    const previousSteps = drafts[source.type]?.model.boxes.filter(box => box.kind === 'step');
+    const previous = drafts[source.type]?.model;
     const model = textBuilderInfographicModel(source,textBuilderInfographicMeasure());
-    if (previousSteps) {
-      model.boxes = model.boxes.filter(box => box.kind !== 'step');
-      previousSteps.forEach((box,index) => model.boxes.push({...box,id:`step-retained-${index}`}));
+    if (previous && model.defaultSteps.length && previous.defaultSteps.length) {
+      const previousSteps = previous.boxes.filter(box => box.kind === 'step');
+      const generated = model.boxes.filter(box => box.kind === 'step');
+      const steps = generated.flatMap(box => previous.defaultSteps.includes(box.id)
+        ? previousSteps.filter(step => step.id === box.id) : [box]);
+      steps.push(...previousSteps.filter(box => !previous.defaultSteps.includes(box.id)));
+      model.boxes = model.boxes.filter(box => box.kind !== 'step').concat(steps);
       textBuilderInfographicReflow(model,textBuilderInfographicMeasure());
     }
     drafts[source.type] = {fingerprint,model};
@@ -298,13 +329,15 @@ function textBuilderInfographicSvg(model,editing=true) {
   const measure = textBuilderInfographicMeasure();
   const panel = (y,height,fill) => `<rect x="18" y="${y}" width="924" height="${height}" rx="15" fill="${fill}" stroke="#cbd5ce"/>`;
   const stepsY = model.caseBottom + 18;
+  const hasSteps = model.defaultSteps.length > 0;
   const rules = textBuilderInfographicDecorations(model,measure).map(line => `<line x1="${line.x1}" x2="${line.x2}" y1="${line.y}" y2="${line.y}" stroke="${line.color}"/>`).join('');
   const boxes = model.boxes.map(box => {
     const lines = textBuilderInfographicLines(box,measure);
     const height = textBuilderInfographicBoxHeight(box,measure);
     if (editing && box.kind === 'step') {
       const fieldHeight = Math.max(80,height);
-      return `<foreignObject x="${box.x}" y="${box.y}" width="${box.width}" height="${fieldHeight}"><textarea xmlns="http://www.w3.org/1999/xhtml" class="moInfographicStep" data-info-step="${esc(box.id)}" aria-label="Next step ${model.boxes.filter(b => b.kind === 'step').indexOf(box)+1}" placeholder="Enter next step" style="${textBuilderInfographicFontStyle(box.size,false)}">${esc(box.text)}</textarea></foreignObject>`;
+      const stepNumber = model.boxes.filter(b => b.kind === 'step').indexOf(box)+1;
+      return `<foreignObject x="${box.x}" y="${box.y}" width="${box.width+40}" height="${fieldHeight}"><div xmlns="http://www.w3.org/1999/xhtml" class="moInfographicStepEditor"><textarea class="moInfographicStep" data-info-step="${esc(box.id)}" aria-label="Next step ${stepNumber}" placeholder="Enter next step" style="${textBuilderInfographicFontStyle(box.size,false)}">${esc(box.text)}</textarea><button type="button" class="moInfographicDeleteStep" data-info-delete-step="${esc(box.id)}" aria-label="Delete next step ${stepNumber}">x</button></div></foreignObject>`;
     }
     const centered = box.center || ['heading','stepsHeading','subheading','court','courtDetail'].includes(box.kind);
     const centerX = box.center ? box.width/2 : model.width/2-box.x;
@@ -312,13 +345,13 @@ function textBuilderInfographicSvg(model,editing=true) {
     return `<g transform="translate(${box.x},${box.y})">
       <text aria-label="${esc(box.text)}" style="${style}" font-family="TICInfographicInter, sans-serif" font-size="${box.size}" font-weight="${box.bold ? '700' : '400'}" fill="${['court','courtDetail'].includes(box.kind) ? '#73787c' : '#17212b'}" ${centered ? 'text-anchor="middle"' : ''} dominant-baseline="text-before-edge">${lines.map((line,i) => `<tspan style="${style}" x="${centered ? centerX : 0}" y="${i*box.size*1.4}">${esc(line)}</tspan>`).join('')}</text></g>`;
   }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${model.width} ${model.height}" class="moInfographicSvg" aria-label="${model.type === 'eligible' ? 'Eligible' : 'Ineligible'} Constructed Infographic"><rect width="${model.width}" height="${model.height}" fill="white"/>${panel(18,model.caseBottom-18,model.type === 'eligible' ? '#eff9ef' : '#f3f4f5')}${panel(stepsY,model.height-stepsY-18,'#ffffff')}${textBuilderInfographicTableSvg(model)}${rules}${boxes}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${model.width} ${model.height}" class="moInfographicSvg" aria-label="${model.type === 'eligible' ? 'Eligible' : 'Ineligible'} Constructed Infographic"><rect width="${model.width}" height="${model.height}" fill="white"/>${panel(18,model.caseBottom-18,model.type === 'eligible' ? '#eff9ef' : '#f3f4f5')}${hasSteps ? panel(stepsY,model.height-stepsY-18,'#ffffff') : ''}${textBuilderInfographicTableSvg(model)}${rules}${boxes}</svg>`;
 }
 function textBuilderInfographicCard(source) {
   const draft = textBuilderInfographicDraft(source);
   return `<section class="moInfographicCard" data-info-type="${source.type}">
     <div class="moInfographicPreview">${textBuilderInfographicSvg(draft.model)}</div>
-    <div class="moInfographicTools"><button class="moBtn" data-info-action="addStep">Add next step</button><button class="moBtn" data-info-action="copy">Copy Image</button><button class="moBtn" data-info-action="download">Download for Email</button></div>
+    <div class="moInfographicTools">${draft.model.defaultSteps.length ? '<button class="moBtn" data-info-action="addStep">Add next step</button>' : ''}<button class="moBtn" data-info-action="copy">Copy Image</button><button class="moBtn" data-info-action="download">Download as JPG</button></div>
     <div class="moInfographicStatus" role="status" aria-live="polite"></div></section>`;
 }
 function textBuilderAttachInfographics(target) {
@@ -383,16 +416,26 @@ function textBuilderBindInfographic(card,source) {
     field.focus({preventScroll:true}); field.setSelectionRange(start,end); preview.scrollTop = scroll;
   });
   card.addEventListener('click',event => {
+    const removedId = event.target.closest('[data-info-delete-step]')?.dataset.infoDeleteStep;
+    if (removedId) {
+      draft.model.boxes = draft.model.boxes.filter(box => box.kind !== 'step' || box.id !== removedId);
+      textBuilderInfographicReflow(draft.model,textBuilderInfographicMeasure());
+      redraw();
+      (preview.querySelector('[data-info-delete-step]') || card.querySelector('[data-info-action="addStep"]'))?.focus({preventScroll:true});
+      return;
+    }
     const action = event.target.closest('[data-info-action]')?.dataset.infoAction;
     if (action === 'addStep') {
-      const id = `step-${draft.model.boxes.length}`;
+      let index = draft.model.boxes.length;
+      while (draft.model.boxes.some(box => box.id === `step-${index}`)) index += 1;
+      const id = `step-${index}`;
       draft.model.boxes.push({id,text:'',x:44,y:0,width:872,size:23,bold:false,kind:'step'});
       textBuilderInfographicReflow(draft.model,textBuilderInfographicMeasure()); redraw();
       const field = preview.querySelector(`[data-info-step="${id}"]`); field.focus(); field.scrollIntoView({block:'nearest'});
     } else if (action === 'copy' || action === 'download') {
       status.textContent = action === 'copy' ? 'Copying image…' : 'Preparing JPG…';
       textBuilderInfographicExport(draft.model,action).then(() => {status.textContent = action === 'copy' ? 'Image copied.' : 'JPG downloaded.';})
-        .catch(error => {status.textContent = `${error.message || error} ${action === 'copy' ? 'Use Download for Email if clipboard access is unavailable.' : ''}`;});
+        .catch(error => {status.textContent = `${error.message || error} ${action === 'copy' ? 'Use Download as JPG if clipboard access is unavailable.' : ''}`;});
     }
   });
 }
@@ -403,7 +446,8 @@ async function textBuilderInfographicBlob(model,mime) {
   ctx.scale(2,2);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,model.width,model.height);
   const panel = (y,h,color) => {ctx.beginPath();ctx.roundRect(18,y,model.width-36,h,15);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#cbd5ce';ctx.stroke();};
   panel(18,model.caseBottom-18,model.type==='eligible'?'#eff9ef':'#f3f4f5');
-  const stepsY=model.caseBottom+18;panel(stepsY,model.height-stepsY-18,'#ffffff');
+  const stepsY=model.caseBottom+18;
+  if (model.defaultSteps.length) panel(stepsY,model.height-stepsY-18,'#ffffff');
   textBuilderInfographicDrawTables(ctx,model);
   const measure=textBuilderInfographicMeasure();
   for(const line of textBuilderInfographicDecorations(model,measure)) {ctx.strokeStyle=line.color;ctx.beginPath();ctx.moveTo(line.x1,line.y);ctx.lineTo(line.x2,line.y);ctx.stroke();}
@@ -428,7 +472,9 @@ GM_addStyle(`
 .moConstructedImages{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 8px;}
 .moInfographicCard{border:0;background:transparent;padding:0;border-radius:0;margin-bottom:12px;}
 .moInfographicPreview{border:0;max-height:none;overflow:visible;}
-.moInfographicStep{box-sizing:border-box;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;resize:none;color:#17212b;background:transparent;outline:0;}
+.moInfographicStepEditor{display:flex;align-items:flex-start;gap:8px;height:100%;}
+.moInfographicDeleteStep{flex:0 0 32px;height:32px;border:1px solid #cbd5ce;border-radius:5px;background:#fff;color:#17212b;font:600 20px system-ui;cursor:pointer;}
+.moInfographicStep{flex:1;min-width:0;box-sizing:border-box;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;resize:none;color:#17212b;background:transparent;outline:0;}
 .moInfographicStep::placeholder{color:#9ca3af;}
 .moInfographicStep:focus{outline:1px solid #93c5fd;outline-offset:-1px;}
 .moInfographicSvg{display:block;width:100%;height:auto;touch-action:auto;}

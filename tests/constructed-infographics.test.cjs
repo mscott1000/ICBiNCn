@@ -45,13 +45,13 @@ test('models group courts, grow for long input, and generate the correct startin
  const eligible=c.textBuilderInfographicModel({type:'eligible',sections:[{text}]},measure);
  assert.equal(eligible.boxes.filter(b=>b.text.includes('MUNICIPAL')).length,2);
  assert.ok(eligible.boxes.some(b=>String(b.fullText || b.text).includes('Failed To Register Vehicle')));
- assert.equal(eligible.boxes.filter(b=>b.kind==='step').map(b=>b.text).join('|'),'Update you after Court decision');
+ assert.equal(eligible.boxes.filter(b=>b.kind==='step').map(b=>b.text).join('|'),"TIC will update you after the Court's decision");
  assert.equal(eligible.boxes.filter(b=>b.kind==='step').length,1);
- assert.equal(eligible.boxes.find(b=>b.kind==='stepsHeading').text,'Next Steps for TIC');
+ assert.equal(eligible.boxes.find(b=>b.kind==='stepsHeading').text,'Next Steps');
  const ineligible=c.textBuilderInfographicModel({type:'ineligible',sections:[{title:'Repeat Attempt',text}]},measure);
  assert.ok(ineligible.boxes.some(b=>String(b.fullText || b.text).includes('Failed To Register Vehicle')));
  assert.equal(ineligible.tables.length,2);
- assert.equal(ineligible.boxes.find(b=>b.kind==='stepsHeading').text,'Next Steps for You');
+ assert.equal(ineligible.boxes.find(b=>b.kind==='stepsHeading').text,'Next Steps');
  const long=c.textBuilderInfographicModel({type:'ineligible',sections:[{title:'Repeat Attempt',text:Array(100).fill('- 123: Failed To Register Vehicle - warrant').join('\n')}]},measure);
  assert.ok(long.height>5000);
  for(const b of long.boxes) assert.ok(b.y+c.textBuilderInfographicBoxHeight(b,measure)<long.height);
@@ -67,7 +67,7 @@ test('mixed summaries finish at Address and retain their separate reason inputs'
 test('ineligible steps start with one field, reflow without overlaps, and retain locked case content',()=>{
  const c=setup();const model=c.textBuilderInfographicModel({type:'ineligible',sections:[{title:'Repeat Attempt',text:'- 123: Register Vehicle - warrant'}]},measure);
  assert.equal(model.boxes.filter(b=>b.kind==='step').length,1);
- assert.equal(model.boxes.find(b=>b.kind==='step').text,'Contact each Court clerk for information on cases there');
+ assert.equal(model.boxes.find(b=>b.kind==='step').text,'Contact the Court clerk for the above');
  const original=JSON.stringify(model.boxes.filter(b=>b.kind!=='step'));
  model.boxes.find(b=>b.kind==='step').text=Array(40).fill('Long next step entry').join('\n');
  model.boxes.push({id:'another',text:'Second step',kind:'step',x:44,y:0,width:712,size:23,bold:false});
@@ -98,7 +98,7 @@ test('eligible layout preserves full source data and uses the approved headings 
  const model=c.textBuilderInfographicModel(source,measure);
  assert.equal(model.boxes.find(b=>b.kind==='heading').text,'Cases we CAN request');
  assert.equal(model.boxes.find(b=>b.kind==='heading').size,44);
- assert.equal(model.boxes.find(b=>b.kind==='stepsHeading').text,'Next Steps for TIC');
+ assert.equal(model.boxes.find(b=>b.kind==='stepsHeading').text,'Next Steps');
  assert.equal(model.boxes.find(b=>b.kind==='stepsHeading').size,38);
  assert.equal(model.boxes.filter(b=>b.kind==='step').length,1);
  assert.equal(model.boxes.filter(b=>b.kind==='court').length,2);
@@ -245,4 +245,33 @@ test('upcoming locations retain parentheticals in titles and preserve phone form
  assert.equal(c.textBuilderUpcomingLocation('Manchester Municipal - (636)207-2832'),'Manchester Municipal\n(636)207-2832');
  assert.equal(c.textBuilderUpcomingLocation('DeSoto Municipal (Operates in Jefferson County Municipal) - (636) 797-6265'),'DeSoto Municipal (Operates in Jefferson County Municipal)\n(636) 797-6265');
  assert.equal(c.textBuilderUpcomingLocation('Ste Genevieve'),'Ste Genevieve\n(573) 883-2705 ext. 1');
+});
+
+test('Fines appears on ineligible case tables only when the image has a valid fine',()=>{
+ const c=setup();
+ for(const value of ['1.00','12.00','123.00','1234.00']){
+  assert.equal(c.textBuilderInfographicCaseEntry('- 123: Charge - warrant, '+value+' fine').fine,value);
+ }
+ for(const value of ['12345.00','1.0','$1.00']){
+  assert.equal(c.textBuilderInfographicCaseEntry('- 123: Charge - warrant, '+value+' fine').fine,'');
+ }
+ for(const text of ['Charge - warrant,1.00 fine','Charge - warrant,  1.00 fine','Charge, 1.00 fine - warrant','Charge - warrant, 1.00 FINE']){
+  assert.equal(c.textBuilderInfographicCaseEntry('- 123: '+text).fine,'');
+ }
+ const source={type:'ineligible',sections:[{text:'JOPLIN MUNICIPAL\n- 123: Charge - warrant, 15.00 fine\nHOLT ASSOCIATE CIRCUIT\n- 456: Charge - open (no warrant found)'}]};
+ const [first,second]=c.textBuilderInfographicModel(source,measure).tables;
+ assert.equal(first.boxes[3].text,'Fines');
+ assert.equal(first.boxes[7].text,'15.00');
+ assert.equal(second.boxes[3].text,'Fines');
+ assert.equal(second.boxes[7].text,'');
+ assert.equal(c.textBuilderInfographicModel({...source,type:'eligible'},measure).tables[0].widths.length,1);
+});
+test('mixed output puts the three conditional default steps only on the ineligible image',()=>{
+ const c=setup({researchType:'CanDo + Can’tDo',eligibleCases:'CLAYTON MUNICIPAL\n- 1: Charge - warrant',
+ multipleReasons:['Fresh Start Friday','Florissant Seatbelt'],multipleFreshStartFriday:'- 2: Charge - warrant',multipleFlorissantSeatbelt:'- 3: Seatbelt - open (no warrant found)'});
+ const [eligible,ineligible]=c.textBuilderInfographicSources().map(source=>c.textBuilderInfographicModel(source,measure));
+ assert.equal(eligible.boxes.filter(box=>box.kind==='stepsHeading'||box.kind==='step').length,0);
+ assert.equal(ineligible.boxes.find(box=>box.kind==='stepsHeading').text,'Next Steps');
+ assert.equal(ineligible.boxes.filter(box=>box.kind==='step').map(box=>box.text).join('|'),
+ "Contact the Court clerk for the above|Attend StL County Municipal's virtual docket any Friday at 10am|Circle back to the seatbelt case after we hear back on the Florissant cases we submit");
 });

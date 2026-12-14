@@ -113,8 +113,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  for(const type of ['eligible','ineligible']) {
   const typography=await page.locator(`[data-info-type="${type}"] svg text`).first().evaluate(el=>{const text=getComputedStyle(el),span=getComputedStyle(el.querySelector('tspan'));return [text,span].map(s=>({family:s.fontFamily,size:s.fontSize,weight:s.fontWeight,style:s.fontStyle,spacing:s.letterSpacing,transform:s.textTransform}));});
   for(const style of typography){assert.match(style.family,/TICInfographicInter/);assert.equal(style.size,'44px');assert.equal(style.weight,'700');assert.equal(style.style,'normal');assert.ok(['normal','0px'].includes(style.spacing));assert.equal(style.transform,'none');}
-  const fieldStyle=await page.locator(`[data-info-type="${type}"] [data-info-step]`).first().evaluate(el=>({family:getComputedStyle(el).fontFamily,size:getComputedStyle(el).fontSize,weight:getComputedStyle(el).fontWeight}));
-  assert.match(fieldStyle.family,/TICInfographicInter/);assert.equal(fieldStyle.size,'23px');assert.equal(fieldStyle.weight,'400');
+  if(type==='ineligible'){
+   const fieldStyle=await page.locator(`[data-info-type="${type}"] [data-info-step]`).first().evaluate(el=>({family:getComputedStyle(el).fontFamily,size:getComputedStyle(el).fontSize,weight:getComputedStyle(el).fontWeight}));
+   assert.match(fieldStyle.family,/TICInfographicInter/);assert.equal(fieldStyle.size,'23px');assert.equal(fieldStyle.weight,'400');
+  }
  }
  assert.equal(await page.locator('.moInfographicCard').count(),2);
  assert.ok(!(await page.locator('#moTextBuilderConstructed').inputValue()).includes('Failed To Register Vehicle'));
@@ -144,7 +146,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.equal(await ineligibleCard.evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
  assert.equal(await ineligibleCard.evaluate(el=>getComputedStyle(el).paddingTop),'0px');
  assert.equal(await ineligibleCard.locator('[data-info-edit], [data-info-box]').count(),0);
- assert.deepEqual(await ineligibleCard.locator('button').allTextContents(),['Add next step','Copy Image','Download for Email']);
+ assert.deepEqual(await ineligibleCard.locator('.moInfographicTools button').allTextContents(),['Add next step','Copy Image','Download as JPG']);
  assert.equal(await ineligibleCard.locator('[data-info-step]').count(),1);
  const lockedBefore=await page.evaluate(()=>JSON.stringify(textBuilderState.data.infographicDrafts.ineligible.model.boxes.filter(b=>b.kind!=='step')));
  await ineligibleCard.locator('[data-info-step]').fill('Call the clerk');
@@ -158,7 +160,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.mouse.move(stepBounds.x+15,stepBounds.y+15);await page.mouse.down();await page.mouse.move(stepBounds.x+45,stepBounds.y+45);await page.mouse.up();
  assert.deepEqual(await page.evaluate(()=>textBuilderState.data.infographicDrafts.ineligible.model.boxes.filter(b=>b.kind==='step').map(b=>({x:b.x,y:b.y}))),frozen);
  const title= ineligibleCard.locator('svg text').first();assert.equal(await title.getAttribute('text-anchor'),'middle');
- assert.equal(await ineligibleCard.locator('svg text').filter({hasText:'Next Steps for You'}).getAttribute('text-anchor'),'middle');
+ assert.equal(await ineligibleCard.locator('svg text').filter({hasText:'Next Steps'}).getAttribute('text-anchor'),'middle');
  const infoDownload=page.waitForEvent('download');await ineligibleCard.locator('[data-info-action="download"]').click();assert.equal((await infoDownload).suggestedFilename(),'constructed-infographic-ineligible.jpg');
  assert.ok((await ineligibleCard.locator('svg text').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')).join(' '))).includes('...'));
  assert.ok(!(await ineligibleCard.locator('svg text').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')).join(' '))).includes('Hello'));
@@ -168,30 +170,18 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.equal(await eligibleCard.locator(':scope > h3').count(),0);
  assert.equal(await eligibleCard.evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
  assert.equal(await eligibleCard.locator('[data-info-edit], [data-info-box]').count(),0);
- assert.deepEqual(await eligibleCard.locator('button').allTextContents(),['Add next step','Copy Image','Download for Email']);
- assert.equal(await eligibleCard.locator('[data-info-step]').count(),1);
- assert.equal(await eligibleCard.locator('[data-info-step]').first().inputValue(),'Update you after Court decision');
- for(const heading of ['Cases we CAN request','Next Steps for TIC']) assert.equal(await eligibleCard.locator('svg text').filter({hasText:heading}).getAttribute('text-anchor'),'middle');
- const lockedEligible=await page.evaluate(()=>JSON.stringify(textBuilderState.data.infographicDrafts.eligible.model.boxes.filter(b=>b.kind!=='step')));
- await eligibleCard.locator('[data-info-step]').first().fill('Call the court on Tuesday');
- await eligibleCard.locator('[data-info-action="addStep"]').click();
- await eligibleCard.locator('[data-info-step]').nth(1).fill('Send the request');
- const fixedEligible=await page.evaluate(()=>textBuilderState.data.infographicDrafts.eligible.model.boxes.filter(b=>b.kind==='step').map(b=>({x:b.x,y:b.y})));
- await eligibleCard.locator('[data-info-step]').first().scrollIntoViewIfNeeded();const eligibleBounds=await eligibleCard.locator('[data-info-step]').first().boundingBox();
- await page.mouse.move(eligibleBounds.x+10,eligibleBounds.y+10);await page.mouse.down();await page.mouse.move(eligibleBounds.x+40,eligibleBounds.y+40);await page.mouse.up();
- assert.deepEqual(await page.evaluate(()=>textBuilderState.data.infographicDrafts.eligible.model.boxes.filter(b=>b.kind==='step').map(b=>({x:b.x,y:b.y}))),fixedEligible);
- assert.equal(await page.evaluate(()=>JSON.stringify(textBuilderState.data.infographicDrafts.eligible.model.boxes.filter(b=>b.kind!=='step'))),lockedEligible);
+ assert.deepEqual(await eligibleCard.locator('.moInfographicTools button').allTextContents(),['Copy Image','Download as JPG']);
+ assert.equal(await eligibleCard.locator('[data-info-step]').count(),0);
+ assert.equal(await eligibleCard.locator('svg text').filter({hasText:'Next Steps'}).count(),0);
  await page.evaluate(()=>renderTextBuilder());
  assert.equal(await page.locator('#moTextBuilderConstructed').inputValue(),'Edited message for client');
- assert.equal(await eligibleCard.locator('[data-info-step]').first().inputValue(),'Call the court on Tuesday');
- assert.equal(await eligibleCard.locator('[data-info-step]').nth(1).inputValue(),'Send the request');
- // Both real encoders produce their requested MIME and magic bytes, with editable text retained.
+ assert.equal(await ineligibleCard.locator('[data-info-step]').first().inputValue(),'Call the clerk');
  const encodings=await page.evaluate(async()=>{
- const m=textBuilderState.data.infographicDrafts.eligible.model;
+ const m=textBuilderState.data.infographicDrafts.ineligible.model;
  const jpg=await textBuilderInfographicBlob(m,'image/jpeg');const png=await textBuilderInfographicBlob(m,'image/png');
  return {jpg:{type:jpg.type,bytes:Array.from(new Uint8Array(await jpg.arrayBuffer()).slice(0,3))},png:{type:png.type,bytes:Array.from(new Uint8Array(await png.arrayBuffer()).slice(0,4))},steps:m.boxes.filter(b=>b.kind==='step').map(b=>b.text)};
  });
- assert.equal(encodings.jpg.type,'image/jpeg');assert.deepEqual(encodings.jpg.bytes,[255,216,255]);assert.deepEqual(encodings.png.bytes,[137,80,78,71]);assert.ok(encodings.steps.includes('Call the court on Tuesday'));
+ assert.equal(encodings.jpg.type,'image/jpeg');assert.deepEqual(encodings.jpg.bytes,[255,216,255]);assert.equal(encodings.png.type,'image/png');assert.deepEqual(encodings.png.bytes,[137,80,78,71]);assert.ok(encodings.steps.includes('Call the clerk'));
  const download=page.waitForEvent('download');await eligibleCard.locator('[data-info-action="download"]').click();assert.equal((await download).suggestedFilename(),'constructed-infographic-eligible.jpg');
  await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:'https://www.courts.mo.gov'});
  await ineligibleCard.locator('[data-info-action="copy"]').click();
@@ -203,11 +193,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async items=>{const blob=await items[0].getType('image/png');window.copiedImage={type:blob.type,size:blob.size};}}});});
  await eligibleCard.locator('[data-info-action="copy"]').click();await page.waitForFunction(()=>window.copiedImage?.size>0);assert.equal(await page.evaluate(()=>window.copiedImage.type),'image/png');
  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async()=>{throw new Error('Permission denied');}}});});
- await eligibleCard.locator('[data-info-action="copy"]').click();await page.waitForFunction(()=>document.querySelector('.moInfographicStatus').textContent.includes('Download for Email'));
+ await eligibleCard.locator('[data-info-action="copy"]').click();await page.waitForFunction(()=>document.querySelector('.moInfographicStatus').textContent.includes('Download as JPG'));
  if(process.env.INFOGRAPHIC_TEST_SCREENSHOT) await page.screenshot({path:process.env.INFOGRAPHIC_TEST_SCREENSHOT});
  await action('resetImage','main');
- assert.equal(await page.locator('[data-info-type="eligible"] [data-info-step]').inputValue(),'Update you after Court decision');
- assert.equal(await page.locator('[data-info-type="ineligible"] [data-info-step]').inputValue(),'Contact each Court clerk for information on cases there');
+ assert.equal(await page.locator('[data-info-type="eligible"] [data-info-step]').count(),0);
+ assert.equal(await page.locator('[data-info-type="ineligible"] [data-info-step]').inputValue(),'Contact the Court clerk for the above');
  // Same message workspace also mounts in the legacy panel.
  await page.evaluate(()=>{appView='home';renderTextBuilder();});assert.equal(await page.locator('#moJsonTextBuilderBody .moInfographicCard').count(),2);
  await page.evaluate(()=>{textBuilderState={screen:'message',history:[],data:{workflow:'postResearch',researchType:'Can’tDo: Fresh Start Friday',staff:'Anna',ineligibleCases:'ST. LOUIS COUNTY MUNICIPAL - (314) 615-8760 | FRESH START FRIDAYS*\n- 123: Charge - warrant - hold placed on license'}};renderTextBuilder();});
@@ -241,7 +231,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.locator('[data-tb-message="main"]').fill('Keep my edited text');
  await action('resetImage','main');
  assert.equal(await page.locator('[data-info-step]').count(),1);
- assert.equal(await page.locator('[data-info-step]').inputValue(),'Update you after Court decision');
+ assert.equal(await page.locator('[data-info-step]').inputValue(),"TIC will update you after the Court's decision");
  assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'Keep my edited text');
  assert.match(await page.locator('[data-info-type="eligible"] svg').textContent(),/456: Updated case/);
  // The root action clears previous workflow data and both Walk-In outputs share the reason selector.
@@ -253,11 +243,21 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.locator('[data-tb-input="multipleFlorissantSeatbelt"]').fill('FLORISSANT MUNICIPAL\n- 300: Seatbelt - warrant');await action('confirmMultipleReasonInput');
  assert.equal(await page.locator('.moInfographicCard').count(),2);
  assert.equal(await page.locator('[data-tb-message]').count(),2);
- await page.locator('[data-info-type="ineligible"] [data-info-step]').fill('My ineligible step');
- await page.locator('[data-info-type="eligible"] [data-info-step]').fill('My eligible step');
+ const walkInSteps=page.locator('[data-info-type="ineligible"] [data-info-step]');
+ assert.deepEqual(await walkInSteps.evaluateAll(nodes=>nodes.map(node=>node.value)),[
+  'Contact the Court clerk for the above',
+  "Attend StL County Municipal's virtual docket any Friday at 10am",
+  'Circle back to the seatbelt case after we hear back on the Florissant cases we submit'
+ ]);
+ await page.locator('[data-info-delete-step]').nth(1).click();
+ assert.equal(await walkInSteps.count(),2);
+ await page.locator('[data-info-action="addStep"]').click();
+ await walkInSteps.last().fill('Temporary step');
+ await page.locator('[data-info-delete-step]').last().click();
+ assert.equal(await walkInSteps.count(),2);
+ assert.equal(await page.locator('[data-info-type="eligible"] [data-info-step]').count(),0);
  await action('resetImage','ineligible');
- assert.equal(await page.locator('[data-info-type="ineligible"] [data-info-step]').inputValue(),'Contact each Court clerk for information on cases there');
- assert.equal(await page.locator('[data-info-type="eligible"] [data-info-step]').inputValue(),'My eligible step');
+ assert.equal(await walkInSteps.count(),3);
  assert.ok((await page.locator('[data-tb-message="ineligible"]').inputValue()).includes('virtual court hearing'));
  assert.ok(!(await page.locator('[data-tb-message="ineligible"]').inputValue()).includes('300: Seatbelt'));
  await page.locator('[data-tb-message="ineligible"]').fill('Edited walk-in ineligible message');await action('copyEditedMessage','ineligible');assert.equal(await page.evaluate(()=>window.copiedText),'Edited walk-in ineligible message');
@@ -268,9 +268,11 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),'This is Anna from Tap In, thank you for speaking with me today. The attached image is a summary of what we found.\n\nIf you have questions about the summary, feel free to text/call us.');
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
  await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Anna');
- await action('chooseResearchType','Can’tDo: Only Upcoming Dates Found');
+ assert.deepEqual(await page.locator('[data-tb-action="chooseResearchType"]').allTextContents(),['Can Do Everything',"CanDo + Can'tDo","Can't Do Anything"]);
+ await action('chooseResearchType',"Can'tDo: Multiple Reasons");
+ await action('toggleMultipleReason','Only Upcoming Dates Found');await action('confirmMultipleReasons');
  await page.locator('[data-tb-input="multipleUpcomingDates"]').fill('Holt\n12/10/2026; 9:00 AM (for 777)');
- await action('confirmUpcomingDates');
+ await action('confirmMultipleReasonInput');
  const upcomingGraphic=page.locator('[data-info-type="ineligible"] svg');
  assert.equal(await upcomingGraphic.locator('[data-info-table]').count(),1);
  const locationCell=upcomingGraphic.locator('text').filter({hasText:'Holt'});
@@ -278,9 +280,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/The attached image shows what we found./);
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
  await action('chooseRoot','Post-Research Reply');await action('chooseStaff','Anna');
- await action('chooseResearchType','Can’tDo: Eligible Court - Not a Warrant');
- await page.locator('[data-tb-input="ineligibleCases"]').fill('FLORISSANT MUNICIPAL - (314) 921-3322\n- 888: Example - open (no warrant found)');
- await action('confirmIneligible');
+ await action('chooseResearchType',"Can'tDo: Multiple Reasons");
+ await action('toggleMultipleReason','Eligible Court - Not a Warrant');await action('confirmMultipleReasons');
+ await page.locator('[data-tb-input="multipleEligibleNoWarrant"]').fill('FLORISSANT MUNICIPAL - (314) 921-3322\n- 888: Example - open (no warrant found)');
+ await action('confirmMultipleReasonInput');
  const noWarrantImage=page.locator('[data-info-type="ineligible"] svg');
  assert.match(await noWarrantImage.textContent(),/Eligible Court - Not a Warrant/);
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/we found no warrants for those cases/);

@@ -5,9 +5,9 @@ Text Builder's Constructed Message screen displays editable infographics beside 
 - **CanDo: Everything:** eligible infographic.
 - **CanDo + Can’tDo:** eligible and ineligible infographics. After the eligible summary, select one or more reasons and enter each reason's summary. Confirm each entry, then complete Address as before.
 - **Can'tDo: Multiple Reasons:** ineligible infographic with the selected reason subsections.
-- **Individual Can'tDo paths:** ineligible infographic for that reason. **Only Upcoming Dates Found** is available as an individual path and in the shared reason picker. Paste the upcoming-date section from Summary, with or without the section heading.
+Select **Only Upcoming Dates Found** in the shared reason picker and paste the upcoming-date section from Summary, with or without the section heading.
 
-The eligible image contains “Cases we CAN request” and “Next Steps for TIC.” Court headings come from the entered Summary; multiple courts retain their grouping. The ineligible image contains “Cases we CANNOT request” and “Next Steps for You,” with reason headings in this order:
+The eligible image contains “Cases we CAN request.” Court headings come from the entered Summary. The ineligible image contains “Cases we CANNOT request,” with reason headings in this order:
 
 1. Repeat Attempt
 2. Initial Warrant
@@ -17,13 +17,13 @@ The eligible image contains “Cases we CAN request” and “Next Steps for TIC
 6. Eligible Court - Not a Warrant
 7. Out of TIC Network (Out of Network)
 
-Use **Eligible Court - Not a Warrant** for holds, fines, or open cases without a warrant in a court Tap In works with. The reason is available on its own and in the shared reason picker.
+Use **Eligible Court - Not a Warrant** for holds, fines, or open cases without a warrant in a court Tap In works with. Select it in the shared reason picker.
 
 Both images have no surrounding editor headings or card frames, and both section headings are centered. Each case heading has a thin text-width underline. Each next-step heading has a full-width demarcation below it, without a direct text underline. Both layouts use larger bold headings, muted uppercase court labels, and fine separators between groups. The eligible case panel is pale green; the ineligible panel is pale blush.
 
 Images contain entered summaries rather than the message's added greeting, explanation, or closing. Each court heading has its own table beneath it, including when there is only one court. Court groups retain first-appearance order from Summary; repeated headings within the same reason are merged into that court's table. Ineligible reason groups retain their existing order.
 
-Eligible case tables have a single **Case Number** column. Ineligible case tables have **Case Number**, **Warrant Found?**, and **License Hold?**. Case Number contains the case number and charge text before the status suffix, without the bullet or license-hold annotation. Case-number/charge cells always occupy one line: the actual loaded-font width is measured and, only if necessary, enough characters are removed to fit a final literal `...` in that same line. Short entries are unchanged. This shortening affects the image only, not the original summary/message.
+Eligible case tables have a single **Case Number** column. Ineligible case tables have **Case Number**, **Warrant Found?**, and **License Hold?**. If any case in the ineligible image has a fine in the form `, 120.00 fine` after its status, case tables in that image add **Fines** at the far right. Rows without a matching fine leave the cell blank. Case Number contains the case number and charge text before the status suffix, without the bullet or license-hold annotation. Case-number/charge cells always occupy one line: the actual loaded-font width is measured and, only if necessary, enough characters are removed to fit a final literal `...` in that same line. Short entries are unchanged. This shortening affects the image only, not the original summary/message.
 
 Table cells all use the same white background. Headers are vertically centered; Case Number stays left aligned, while Warrant Found? and License Hold? are horizontally centered and fit on one line. In ineligible case tables, `- open (no warrant found)` maps to **No**, `- warrant` maps to **Yes**, and the open marker takes precedence if both occur. Missing/unrecognized warrant status shows **—**. License Hold? is **Yes** when `hold placed on license` occurs, otherwise **No**. Matching is case-insensitive.
 
@@ -39,9 +39,13 @@ In an ineligible summary, a line beginning `Upcoming Court Dates:` starts a sepa
 
 ## Editing and exporting
 
-Both images keep case content and headings read-only. “Next Steps for TIC” starts with two editable defaults: “Request a recall from the Court” and “When we hear back, we will text you.” “Next Steps for You” starts with one blank field. Type directly into a field; **Add next step** creates another blank field. Fields stay in place and expand vertically to fit their content, with faint dividers between entries. Each image has only three buttons: **Add next step**, **Copy Image**, and **Download for Email**. The latter downloads a JPEG for attaching to an email; it does not send email.
+Case content and headings are read-only. A single **Next Steps** section appears below the case listings. It appears on the ineligible image when both images are present. Eligible-only images default to “TIC will update you after the Court's decision.” Ineligible images default to “Contact the Court clerk for the above” and add the Fresh Start Friday or Florissant seatbelt instructions when those sections are present.
 
-**Copy Image** copies a rendered PNG through the browser's image clipboard. Browser clipboard permission may be required; errors appear below the controls. **Download for Email** downloads the edited image as a high-resolution JPEG. Entry-field placeholders and editing controls are omitted from exports. Images render locally using the bundled Inter typeface: regular for case text and next steps, bold for headings and court labels. Inter loads from embedded font bytes before layout or export; no network font request or locally installed Inter is required. If loading fails, the UI reports the error instead of generating an image with a substitute font. The preview protects Inter typography from host-page CSS so font family, size, weight, and spacing match Canvas exports.
+Type directly into a step, use **Add next step** to add a blank field, or click the **x** at the upper right of a step to remove it. Step fields expand to fit their content.
+
+**Copy Image**, and **Download as JPG**. The latter downloads a JPEG for attaching to an email; it does not send email.
+
+**Copy Image** copies a rendered PNG through the browser's image clipboard. Browser clipboard permission may be required; errors appear below the controls. **Download as JPG** downloads the edited image as a high-resolution JPEG. Entry-field placeholders and editing controls are omitted from exports. Images render locally using the bundled Inter typeface: regular for case text and next steps, bold for headings and court labels. Inter loads from embedded font bytes before layout or export; no network font request or locally installed Inter is required. If loading fails, the UI reports the error instead of generating an image with a substitute font. The preview protects Inter typography from host-page CSS so font family, size, weight, and spacing match Canvas exports.
 
 **Reset image**, to the right of **Reset message**, restores the default next steps and removes extra steps while keeping the current case summaries and message text. In Walk-In with two message panes, each button resets its corresponding image. With a single message and two images, the button resets both.
 
