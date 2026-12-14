@@ -98,7 +98,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  // Hold the local font load to prove no fallback-font image is generated first.
  await page.evaluate(()=>{
    const NativeFontFace=window.FontFace;
-   window.FontFace=function(...args){const face=new NativeFontFace(...args);const load=face.load.bind(face);face.load=async()=>{await new Promise(resolve=>window.releaseInfographicFont=resolve);return load();};return face;};
+   window.FontFace=function(...args){const face=new NativeFontFace(...args);if(args[0]!=='TICInfographicInter')return face;const load=face.load.bind(face);face.load=async()=>{await new Promise(resolve=>window.releaseInfographicFont=resolve);return load();};return face;};
  });
  await action('chooseAddress','Need Address');
  assert.equal(await page.locator('.moInfographicCard').count(),0);
@@ -290,7 +290,20 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{textBuilderState.data={workflow:'initial',staff:'Anna'};renderTextBuilder();});
  assert.equal(await page.locator('[data-tb-action="resetImage"]').count(),0);
  const initial=page.locator('[data-info-type="initial"]');
+ await initial.waitFor();
+ assert.equal(await page.locator('[data-tb-message="main"]').inputValue(),`Thank you for contacting the Tap In Center. We assist in recalling warrants issued due to missing a court date in an eligible court. The attached image lists the eligible courts that work with our program. If a court is NOT listed, we cannot assist with your case.
+
+Please follow this link to complete an intake form to apply for assistance if you have a warrant in one of these courts:
+
+https://www.slcl.org/library-services/tap-in-center/intake-form
+
+The Tap In Center operates every Tuesday from 6-8 pm at the Florissant Valley Library Branch (195 New Florissant Rd., South). Anyone is welcome to walk in during these hours, text/call 314-669-6185, or email TapInSTL@gmail.com for assistance.`);
  assert.equal(await initial.locator('svg text[aria-label="Courts Where We Can Assist"]').count(),1);
+ const header=initial.locator('svg text[aria-label="Courts Where We Can Assist"]');
+ assert.equal(await header.locator('tspan').count(),1);
+ assert.equal(await header.getAttribute('font-weight'),'800');
+ assert.match(await header.evaluate(node=>getComputedStyle(node).fontFamily),/TICInfographicBarlow/);
+ assert.match(await initial.locator('svg text[aria-label="Bellerive Acres"]').evaluate(node=>getComputedStyle(node).fontFamily),/TICInfographicInter/);
  assert.equal(await initial.locator('svg text').count(),23);
  assert.equal(await initial.locator('svg text[aria-label="Municipal Courts"]').count(),1);
  assert.equal(await initial.locator('svg text[aria-label="Municipal Courts"]').getAttribute('font-size'),'25');

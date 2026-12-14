@@ -40,8 +40,7 @@ test('Text Builder uses short option names and municipal labels in constructed m
   assert.equal(c.textBuilderCourtLabel('Clayton'),'Clayton Municipal');
   assert.equal(vm.runInContext('TEXT_BUILDER_STAFF.join(",")',c),'Anna,Dylan,Jamie,Kyle,Mason,Maya,Miranda,Tanya,Taylor');
   for(const name of ['Creve Coeur','Ferguson']){assert.equal(vm.runInContext('TEXT_BUILDER_COURTS',c).includes(name),true);assert.equal(c.textBuilderCourtLabel(name),name+' Municipal');}
-  assert.match(c.textBuilderBuildMessage(),/\nBellerive Acres\nBridgeton\nCity of St. Louis Municipal\nClayton\nCountry Club Hills\nCreve Coeur\nFerguson\nFlorissant\nGlendale\nHillsdale\nKirkwood\nLakeshire\nManchester\nNormandy\nOakland\nRichmond Heights\nUniversity City\nWarson Woods\nWebster Groves\n/);
-  assert.match(c.textBuilderBuildMessage(),/only:\n\nSt\. Louis County Circuit[\s\S]*Webster Groves\n\nTo get started/);
+  assert.match(c.textBuilderBuildMessage(), /The attached image lists the eligible courts/);
   data.workflow = 'postResearch';
   data.researchType = 'Can’tDo: Out of Network';
   assert.match(c.textBuilderBuildMessage(),/This includes:\n\nSt\. Louis County Circuit[\s\S]*Webster Groves\n\nWe were unable/);
