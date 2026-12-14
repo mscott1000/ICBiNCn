@@ -1084,9 +1084,9 @@ function textBuilderOptionBlockClass(title,centered,action) {if (centered) retur
                                                      if (action === 'toggleCourt') return ' moTextBuilderCourtPicker';
                                                      if (title === "Can'tDo Reason(s)") return ' moTextBuilderCourtsBlock';
                                                      return '';}
-function textBuilderOptions(title,options,action,multi,centered,tall) {const optionsClass = `moTextBuilderOptions${centered ? ' moCentered' : ''}`;
+function textBuilderOptions(title,options,action,multi,centered,tall,labels = {}) {const optionsClass = `moTextBuilderOptions${centered ? ' moCentered' : ''}`;
                                                           const blockClass = `moBlock moTextBuilderOptionBlock${tall ? ' moTextBuilderTall' : ''}${textBuilderOptionBlockClass(title,centered,action)}`;
-                                                          return `<div class="${blockClass}"><div class="${optionsClass}">${options.map((opt) => `<button class="moTextBuilderOption ${multi && (textBuilderState.data[action === 'toggleMultipleReason' ? 'multipleReasons' : 'courts'] || []).includes(opt) ? 'moSelected' : ''}" data-tb-action="${escapeHtml(action)}" data-tb-value="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}</div></div>`;}
+                                                          return `<div class="${blockClass}"><div class="${optionsClass}">${options.map((opt) => `<button class="moTextBuilderOption ${multi && (textBuilderState.data[action === 'toggleMultipleReason' ? 'multipleReasons' : 'courts'] || []).includes(opt) ? 'moSelected' : ''}" data-tb-action="${escapeHtml(action)}" data-tb-value="${escapeHtml(opt)}">${escapeHtml(labels[opt] || opt)}</button>`).join('')}</div></div>`;}
 function textBuilderActions(confirmAction) {return `<div class="moTextBuilderActions"><button class="moBtn" data-tb-action="back">Back</button>${confirmAction ? `<button class="moBtn" data-tb-action="${escapeHtml(confirmAction)}">Confirm</button>` : ''}</div>`;}
 function textBuilderTextarea(title,placeholder,confirmAction,valueKey) {return `<div class="moBlock moTextBuilderTextareaBlock"><textarea class="moTextBuilderTextArea" data-tb-input="${escapeHtml(valueKey)}" placeholder="${escapeHtml(placeholder)}">${escapeHtml(textBuilderState.data[valueKey] || '')}</textarea></div>${textBuilderActions(confirmAction)}`;}
 function textBuilderOptionalBlock(text,blockBuilder) {const value = String(text || '').trim();
@@ -1216,6 +1216,7 @@ If the court issues a warrant for a Failure to Appear, we can prepare a request 
 https://www.courts.mo.gov/casenet/caseNoSearch.do
 If you feel we have missed something, please share the case number(s).`;
                                     if (d.researchType === 'Can’tDo: Out of Network') return `Hello, this is ${d.staff} with the Tap In Center, thank you for filling out our intake form. We can only request a warrant recall in Courts that have agreed to work with us. This includes:
+
 St. Louis County Circuit (felony/misdemeanor cases)
 City of St. Louis Circuit (felony/misdemeanor cases)
 Bellerive Acres
@@ -1237,6 +1238,7 @@ Richmond Heights
 University City
 Warson Woods
 Webster Groves
+
 We were unable to find any warrants in these Courts under your information.`+textBuilderOptionalBlock(d.ineligibleCases,()=>`\n\nWe have attached an image with a summary of what we found that we CANNOT assist with. We have listed the phone number for each Court clerk - we recommend calling them for information on cases in their Court.`)+`\n\nIf you feel we have missed something, please share the case number(s).`;
                                     if (d.researchType === 'Can’tDo: Repeat Attempt') return textBuilderRepeatAttemptMessage();
                                     if (d.researchType === 'Can’tDo: Initial Warrant') return `Hello, this is ${d.staff} with the Tap In Center - thank you for submitting an intake form. After researching your record, we found ${d.courts?.length > 1 ? 'warrants' : 'a warrant'} in the ${textBuilderList((d.courts || []).map(textBuilderCourtLabel))} ${d.courts?.length > 1 ? 'Courts' : 'Court'}, and listed details in the attached image.
@@ -1254,7 +1256,11 @@ function renderTextBuilder() {const dockTitle = dock.querySelector('#moJsonTitle
                               const s = textBuilderState.screen;
                               if (s === 'root') html = textBuilderOptions('', ['Initial Text','Post-Research Reply','Follow-Up','Walk-In Client','Legal Aid Resources'],'chooseRoot',false,true);
                               else if (s === 'staff') html = textBuilderOptions('Tap In Staff',TEXT_BUILDER_STAFF,'chooseStaff',false) + textBuilderActions();
-                              else if (s === 'researchType') html = textBuilderOptions('Post-Research Reply',['CanDo: Everything','CanDo + Can’tDo',TEXT_BUILDER_MULTIPLE_REASONS_PATH,'Can’tDo: Private Attorney',TEXT_BUILDER_ELIGIBLE_NO_WARRANT_PATH,'Can’tDo: Out of Network','Can’tDo: Repeat Attempt','Can’tDo: Fresh Start Friday','Can’tDo: Initial Warrant','Can’tDo: Recent FTA, Not a Warrant Yet',TEXT_BUILDER_UPCOMING_PATH,'Nothing Found'],'chooseResearchType',false,false,true) + textBuilderActions();
+                              else if (s === 'researchType') html = textBuilderOptions('Post-Research Reply',['CanDo: Everything','CanDo + Can’tDo',TEXT_BUILDER_MULTIPLE_REASONS_PATH],'chooseResearchType',false,false,true,{
+                                'CanDo: Everything':'Can Do Everything',
+                                'CanDo + Can’tDo':"CanDo + Can'tDo",
+                                [TEXT_BUILDER_MULTIPLE_REASONS_PATH]:"Can't Do Anything"
+                              }) + textBuilderActions();
                               else if (s === 'multipleReasons') html = textBuilderOptions("Can'tDo Reason(s)",TEXT_BUILDER_MULTIPLE_REASONS.map(reason => reason.label),'toggleMultipleReason',true,false,true) + textBuilderActions('confirmMultipleReasons');
                               else if (s === 'multipleReasonInput') {const reason = textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex];
                                 html = `<div class="moBlock moTextBuilderReasonHeader"><h3>${escapeHtml(reason.label)}</h3></div>` + textBuilderTextarea(reason.label,reason.placeholder,'confirmMultipleReasonInput',reason.key);}
