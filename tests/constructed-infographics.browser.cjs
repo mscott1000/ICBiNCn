@@ -54,6 +54,16 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
   assert.ok(await content.evaluate(node=>node.scrollHeight<=node.clientHeight));
  }
  await action('chooseStaff','Anna');
+ const replyOptions=page.locator('.moTextBuilderResearchBlock');
+ for(const [width,height] of [[1100,576],[420,480]]){
+  await dockBox.evaluate((dock,[w,h])=>{dock.style.width=w+'px';dock.style.height=h+'px';},[width,height]);
+  const pane=await replyOptions.boundingBox();
+  const buttons=await replyOptions.locator('button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
+  assert.equal(buttons.length,3);
+  assert.ok(buttons.every(({x,width})=>Math.abs(x+width/2-(pane.x+pane.width/2))<1));
+  assert.ok(buttons.every(({top},i)=>i===0 || top>buttons[i-1].bottom));
+  assert.ok(Math.abs((buttons[0].top+buttons[2].bottom)/2-(pane.y+pane.height/2))<1);
+ }
  await action('chooseResearchType','CanDo + Can’tDo');
  const grid=page.locator('.moTextBuilderCourtPicker');
  assert.equal(await grid.locator('.moTextBuilderOptions').evaluate(node=>getComputedStyle(node).paddingBlockStart),'5px');

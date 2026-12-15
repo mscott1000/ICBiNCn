@@ -507,10 +507,9 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                                           grid-template-columns:repeat(3,minmax(0,1fr));
                                                           gap:7px;}
             .moTextBuilderStaffBlock .moTextBuilderOption,
-            .moTextBuilderResearchBlock .moTextBuilderOption,
             .moTextBuilderCourtsBlock .moTextBuilderOption{text-align:left;}
-            #moJsonContent.moTextBuilderContent .moTextBuilderResearchBlock .moTextBuilderOptions{display:grid;
-                                                                                                  grid-template-columns:repeat(2,minmax(0,1fr));}
+            .moTextBuilderResearchBlock .moTextBuilderOptions{max-width:320px;
+                                                             margin-inline:auto;}
             #moJsonContent.moTextBuilderContent .moTextBuilderCourtsBlock{overflow:hidden;}
             #moJsonContent.moTextBuilderContent .moTextBuilderCourtsBlock .moTextBuilderOptions{display:grid;
                                                                                                 grid-template-columns:repeat(2,minmax(0,1fr));
