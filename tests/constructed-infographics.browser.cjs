@@ -297,7 +297,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  const noWarrantImage=page.locator('[data-info-type="ineligible"] svg');
  assert.match(await noWarrantImage.textContent(),/Eligible Court - Not a Warrant/);
  assert.match(await page.locator('[data-tb-message="main"]').inputValue(),/we found no warrants for those cases/);
- await page.evaluate(()=>{textBuilderState.data={workflow:'initial',staff:'Anna'};renderTextBuilder();});
+ await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
+ await action('chooseRoot','Initial Text');
+ assert.equal(await content.locator('[data-tb-action="chooseStaff"]').count(),0);
  assert.equal(await page.locator('[data-tb-action="resetImage"]').count(),0);
  const initial=page.locator('[data-info-type="initial"]');
  await initial.waitFor();
@@ -332,7 +334,8 @@ The Tap In Center operates every Tuesday from 6-8 pm at the Florissant Valley Li
  const initialDownload=page.waitForEvent('download');
  await initial.locator('[data-info-action="download"]').click();
  assert.equal((await initialDownload).suggestedFilename(),'initial-infographic.jpg');
- await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});
+ await content.locator('[data-tb-action="back"]').dispatchEvent('click');
+ assert.equal(await content.locator('[data-tb-action="chooseRoot"][data-tb-value="Initial Text"]').count(),1);
  await action('chooseRoot','Follow-Up');await action('chooseFollowUp','New Court Date');await action('chooseStaff','Anna');
  await action('toggleCourt','Creve Coeur');await action('toggleCourt','Kirkwood');await action('confirmCourts');
  await page.locator('[data-tb-input="newCourtDate"]').fill('Creve Coeur Municipal: January 7\nKirkwood Municipal: January 8');

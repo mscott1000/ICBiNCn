@@ -1295,13 +1295,12 @@ textBuilderPanel.addEventListener('click',(e) => {const action = e?.target?.data
                                                  if (textBuilderMultipleReasonAction(action,value)) return;
                                                  if (action === 'back') return textBuilderBack();
                                                  if (action === 'toggleCaseData') {textBuilderState.data[value] = !textBuilderCaseDataVisible(value); return renderTextBuilder();}
-                                                 if (action === 'chooseRoot') {textBuilderState.data = {courts:[]};if (value === 'Initial Text') return textBuilderSet('staff',{workflow:'initial'});
+                                                 if (action === 'chooseRoot') {textBuilderState.data = {courts:[]};if (value === 'Initial Text') return textBuilderSet('message',{workflow:'initial'});
                                                                                if (value === 'Post-Research Reply') return textBuilderSet('staff',{workflow:'postResearch'});
                                                                                if (value === 'Walk-In Client') return textBuilderSet('staff',{workflow:'walkInDropIn',researchType:'Walk-In Client'});
                                                                                if (value === 'Legal Aid Resources') return textBuilderSet('legalAidResources',{workflow:'legalAidResources'});
                                                                                return textBuilderSet('followUp',{workflow:'followUp'});}
-                                                 if (action === 'chooseStaff') {if (textBuilderState.data.workflow === 'initial') return textBuilderSet('message',{staff:value});
-                                                                                if (textBuilderState.data.workflow === 'followUpNewCourtDate') return textBuilderSet('courts',{staff:value,courts:[]});
+                                                 if (action === 'chooseStaff') {if (textBuilderState.data.workflow === 'followUpNewCourtDate') return textBuilderSet('courts',{staff:value,courts:[]});
                                                                                 if (textBuilderState.data.workflow === 'walkInDropIn') return textBuilderSet('eligibleDropin',{staff:value});
                                                                                 return textBuilderSet('researchType',{staff:value});}
                                                  if (action === 'chooseResearchType') {if (value === 'Nothing Found') return textBuilderSet('message',{researchType:value});
