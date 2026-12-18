@@ -70,7 +70,7 @@
 
   function setCaseTypeForPass(passKey) {const sel = document.querySelector('#caseType');
                                         if (!sel) return false;
-                                        const wantValue = passKey === 'criminal' ? 'Criminal' : 'Traffic/Municipal';
+                                        const wantValue = passKey === 'criminal' ? 'Criminal' : 'Traffic/Municipal/Infraction';
                                         const opt = Array.from(sel.options || []).find((o) => (o.value || '') === wantValue);
                                         if (!opt) return false;
                                         sel.value = wantValue;
