@@ -9,7 +9,7 @@ Before making changes that visually alter Jotform table rows or columns, follow 
 
 ## Current userscript release
 
-- Version: `2.010`
+- Version: `2.011`
 - Userscript title: `ICBiNCn`
 
 ## Last public userscript release
