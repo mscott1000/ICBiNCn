@@ -14,7 +14,7 @@ Before making changes that visually alter Jotform table rows or columns, follow 
 
 ## Last public userscript release
 
-- Public version: [`v2.011`](https://github.com/mscott1000/ICBiNCn/releases/tag/v2.011)
+- Public version: [`v2.012`](https://github.com/mscott1000/ICBiNCn/releases/tag/v2.012)
 - Published: `2026-12-21T17:05:58Z`
 - Release commit: `424a17d3a705837803d2e4d01decae82d1a16077`
 
