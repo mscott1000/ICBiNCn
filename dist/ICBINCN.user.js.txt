@@ -3681,6 +3681,9 @@ GM_addStyle(`:root{ --mo-ui-scale: 1.2;         /* uniformly enlarge the complet
                                justify-content:space-between;
                                gap:8px;}
 
+            #moTextBuilderConfirm{margin-inline-start:auto;}
+            #moTextBuilderConfirm:empty{display:none;}
+
             #moJsonHomeVersion{margin-inline-start:auto;
                                margin-inline-end:3px;
                                color:#64748b;
@@ -4259,6 +4262,7 @@ dock.innerHTML = `
         <button class="moBtn" id="moJsonStop">Stop All</button>
         <button class="moBtn" id="moJsonClear">Clear Log</button>
       </div>
+      <div id="moTextBuilderConfirm"></div>
       <span id="moJsonHomeVersion" hidden aria-label="Installed version ${escapeHtml(userscriptVersion)}">v${escapeHtml(userscriptVersion)}</span>
     </div>
   </div>
@@ -4798,6 +4802,14 @@ function renderTextBuilder() {const dockTitle = dock.querySelector('#moJsonTitle
                               textBuilderBody.classList.toggle('moTextBuilderMessageContent',appView !== 'text' && isMessage);
                               textBuilderPanel.classList.toggle('moTextBuilderMessagePanel',appView !== 'text' && isMessage);
                               target.innerHTML = html;
+                              const confirmSlot = dock.querySelector('#moTextBuilderConfirm');
+                              if (appView === 'text' && confirmSlot) {
+                                confirmSlot.replaceChildren();
+                                const actionRow = target.querySelector(':scope > .moTextBuilderActions');
+                                const confirm = actionRow?.querySelector('button[data-tb-action^="confirm"]');
+                                if (confirm) confirmSlot.appendChild(confirm);
+                                actionRow?.remove();
+                              }
                               if (isMessage) {
                                 target.querySelectorAll('[data-tb-message]').forEach(field => field.addEventListener('input',()=> {
                                   textBuilderState.data.messageDrafts[field.dataset.tbMessage].text = field.value;
@@ -4977,6 +4989,7 @@ function render() {if (typeof syncNameSearchCasey === 'function') syncNameSearch
                    if (countSizer) countSizer.textContent = `Copy (${log.length})`;
                    const homeVersion = dock.querySelector('#moJsonHomeVersion');
                    if (homeVersion) homeVersion.hidden = appView !== 'home' || !userscriptVersion;
+                   if (appView !== 'text') dock.querySelector('#moTextBuilderConfirm')?.replaceChildren();
                    const nav = dock.querySelector('#moJsonNavButtons');
                    const actions = dock.querySelector('#moJsonActionButtons');
                    if (nav) nav.innerHTML = appView === 'home' ? '' : '<button class="moBtn" id="moJsonBackBtn">Home</button><button class="moBtn" id="moJsonHelpBtn">Help</button>';
