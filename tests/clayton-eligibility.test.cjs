@@ -146,3 +146,24 @@ test('new eligible Normandy-area courts retain their existing contact headers',(
     }
   }
 });
+
+test('Florissant groups the listed charge titles and seatbelt violations in its ineligible section',()=>{
+  const c = setup();
+  c.getWarrantLabelForSummary = ()=> 'warrant';
+  const charges = ['Seat Belt Violation - Other','Resisting Arrest','Domestic Assault',
+    'Miscellaneous Obstructing Police','Miscellaneous License/Permit Violation','Miscellaneous Ordinance Violation'];
+  const excluded = charges.map((chargeDescription,index)=>({
+    location:'Florissant Municipal',caseNumber:String(100+index),chargeDescription
+  }));
+  const eligible = [
+    {location:'Florissant Municipal',caseNumber:'200',chargeDescription:'Speeding'},
+    {location:'Florissant Municipal',caseNumber:'201',chargeDescription:'Domestic Assault Amendment'},
+    {location:'Clayton Municipal',caseNumber:'202',chargeDescription:'Resisting Arrest'}
+  ];
+  const groups = c.buildOrderedJurisdictionGroups([...excluded,...eligible]);
+  assert.deepEqual(Array.from(groups.eligibleJurisdictions.flatMap(group=>group.entries)),eligible);
+  assert.deepEqual(Array.from(groups.ineligibleJurisdictions.flatMap(group=>group.entries)),excluded);
+  const {sections} = c.buildJurisdictionSummarySections(groups.ineligibleJurisdictions);
+  assert.equal(sections[0],'FLORISSANT INELIGIBLE CHARGES - (314) 921-3322');
+  for (const entry of excluded) assert.ok(sections.some(line=>line.includes(entry.chargeDescription)));
+});

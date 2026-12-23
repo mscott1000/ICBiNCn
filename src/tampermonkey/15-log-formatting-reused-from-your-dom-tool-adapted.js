@@ -228,8 +228,8 @@
                                                                                                                                                                            if (priorityDiff) return priorityDiff;
                                                                                                                                                                            return a.idx - b.idx;})
                                                                                                                                                            .map(({entry}) => entry);
-                                                                                                                                const orderedEntries = sortedEntries.filter((e) => !isFlorissantSeatBeltSummaryEntry(e,e?.location || ''))
-                                                                                                                                                                  .concat(sortedEntries.filter((e) => isFlorissantSeatBeltSummaryEntry(e,e?.location || '')));
+                                                                                                                                const orderedEntries = sortedEntries.filter((e) => !isFlorissantIneligibleSummaryEntry(e,e?.location || ''))
+                                                                                                                                                                  .concat(sortedEntries.filter((e) => isFlorissantIneligibleSummaryEntry(e,e?.location || '')));
                                                                                                                                 for (const entry of orderedEntries) sections.push(formatEntry(applyMuniDetailFormatting(entry)),'','');
                                                                                                                                 sections.push('','','','');}}
                                   appendSections(eligibleJurisdictions);
@@ -628,14 +628,24 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                           if (!normalizedAttorney) return '';
                                           return `, ${normalizedAttorney}`;}
 
-  function getFlorissantSeatBeltChargeText(e) {return norm(String(e?.chargeText || e?.charge || e?.chargeDescription || ''));}
+  const FLORISSANT_INELIGIBLE_CHARGES = new Set([
+    'SEAT BELT VIOLATION - OTHER',
+    'RESISTING ARREST',
+    'DOMESTIC ASSAULT',
+    'MISCELLANEOUS OBSTRUCTING POLICE',
+    'MISCELLANEOUS LICENSE/PERMIT VIOLATION',
+    'MISCELLANEOUS ORDINANCE VIOLATION'
+  ]);
 
-  function isFlorissantSeatBeltSummaryEntry(e,jurisdictionOrHeader = '') {const jurisdiction = municipalityMatchKey(jurisdictionOrHeader || e?.jurisdiction || e?.location || '');
-                                                                         return jurisdiction.includes('FLORISSANT') && getFlorissantSeatBeltChargeText(e) === 'Seat Belt Violation - Other';}
+  function isFlorissantIneligibleSummaryEntry(e,jurisdictionOrHeader = '') {
+    const jurisdiction = municipalityMatchKey(jurisdictionOrHeader || e?.jurisdiction || e?.location || '');
+    const charge = municipalityKey(e?.chargeText || e?.charge || e?.chargeDescription || '');
+    return jurisdiction.includes('FLORISSANT') && FLORISSANT_INELIGIBLE_CHARGES.has(charge);
+  }
 
-  function getFlorissantSeatBeltSummaryHeader(header) {const raw = formatSummaryHeader(header);
+  function getFlorissantIneligibleSummaryHeader(header) {const raw = formatSummaryHeader(header);
                                                       const phoneMatch = raw.match(/\(314\)\s*921-3322/);
-                                                      return `FLORISSANT SEATBELT VIOLATIONS - ${phoneMatch ? phoneMatch[0] : '(314) 921-3322'}`;}
+                                                      return `FLORISSANT INELIGIBLE CHARGES - ${phoneMatch ? phoneMatch[0] : '(314) 921-3322'}`;}
 
   function getFlorissantSeatBeltSummarySuffix() {return '';}
 
@@ -710,7 +720,7 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
 
   function getEligibleJurisdictionPriority(jurisdiction,entries) {return isStLouisCountyCircuitJurisdiction(jurisdiction) && entries.some(isFelonyChargeType) ? 1 : 0;}
 
-  function getIneligibleJurisdictionPriority(entries) {return entries.some((entry) => isFlorissantSeatBeltSummaryEntry(entry,entry?.location || '')) ? 1 : 0;}
+  function getIneligibleJurisdictionPriority(entries) {return entries.some((entry) => isFlorissantIneligibleSummaryEntry(entry,entry?.location || '')) ? 1 : 0;}
 
   function buildOrderedJurisdictionGroups(entries) {const eligibleByJurisdiction = new Map();
                                                    const ineligibleByJurisdiction = new Map();
@@ -720,7 +730,7 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                                                                                 if (!map.has(groupingJurisdiction)) map.set(groupingJurisdiction,[]);
                                                                                                 map.get(groupingJurisdiction).push(entry);};
                                                    for (const e of entries) {const jurisdiction = norm(e?.location || '') || '- - -';
-                                                                             const isEligibleForOrdering = isEligibleSummaryJurisdiction(jurisdiction) && !hasUpcomingCourtDate(e) && !isFlorissantSeatBeltSummaryEntry(e,jurisdiction);
+                                                                             const isEligibleForOrdering = isEligibleSummaryJurisdiction(jurisdiction) && !hasUpcomingCourtDate(e) && !isFlorissantIneligibleSummaryEntry(e,jurisdiction);
                                                                              addEntry(isEligibleForOrdering ? eligibleByJurisdiction : ineligibleByJurisdiction,jurisdiction,e);}
                                                    const sortGroups = (map,prioritizeEligibleCircuitFelonies = false) => Array.from(map.entries())
                                                                                    .map(([jurisdiction,groupEntries],idx) => ({jurisdiction,entries: groupEntries,idx,score: getJurisdictionScore(groupEntries),priority: prioritizeEligibleCircuitFelonies ? getEligibleJurisdictionPriority(jurisdiction,groupEntries) : getIneligibleJurisdictionPriority(groupEntries)}))
@@ -812,8 +822,8 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                                                                                                                                                                                    if (priorityDiff) return priorityDiff;
                                                                                                                                                                                                    return a.idx - b.idx;})
                                                                                                                                                                                    .map(({entry}) => entry);
-                                                                                                                                                                                const florissantSeatBeltEntries = sortedEntries.filter((e) => isFlorissantSeatBeltSummaryEntry(e,header));
-                                                                                                                                                                                const mainEntries = sortedEntries.filter((e) => !isFlorissantSeatBeltSummaryEntry(e,header));
+                                                                                                                                                                                const florissantIneligibleEntries = sortedEntries.filter((e) => isFlorissantIneligibleSummaryEntry(e,header));
+                                                                                                                                                                                const mainEntries = sortedEntries.filter((e) => !isFlorissantIneligibleSummaryEntry(e,header));
                                                                                                                                                                                 const municourtEntries = mainEntries.filter((e) => e?._source === 'municourt');
                                                                                                                                                                                 const nonMunicourtEntries = mainEntries.filter((e) => e?._source !== 'municourt');
                                                                                                                                                                                 if (mainEntries.length) sections.push(formatSummaryHeader(header));
@@ -826,9 +836,9 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                                                                                                                                                                                              const charge = norm(e?.chargeDescription || '') || 'No Charges Found';
                                                                                                                                                                                                              const lineStatus = getSummaryLineStatus(e);
                                                                                                                                                                                                              sections.push(formatSummaryCaseLine(caseNo,charge,lineStatus));}
-                                                                                                                                                                                if (florissantSeatBeltEntries.length) {if (mainEntries.length) sections.push('');
-                                                                                                                                                                                                                  sections.push(getFlorissantSeatBeltSummaryHeader(header));
-                                                                                                                                                                                                                  for (const e of florissantSeatBeltEntries) {const caseNo = getCaseNumberForSummary(e);
+                                                                                                                                                                                if (florissantIneligibleEntries.length) {if (mainEntries.length) sections.push('');
+                                                                                                                                                                                                                  sections.push(getFlorissantIneligibleSummaryHeader(header));
+                                                                                                                                                                                                                  for (const e of florissantIneligibleEntries) {const caseNo = getCaseNumberForSummary(e);
                                                                                                                                                                                                                                                                        const charge = norm(e?.chargeDescription || '') || 'No Charges Found';
                                                                                                                                                                                                                                                                        const lineStatus = e?._source === 'municourt' ? getMunicourtSummaryLineStatus(e) : getSummaryLineStatus(e);
                                                                                                                                                                                                                                                                        sections.push(formatSummaryCaseLine(caseNo,charge,lineStatus));}}
