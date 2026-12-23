@@ -3214,7 +3214,6 @@ SYCAMORE HILLS (OPERATES IN ST. JOHN MUNICIPAL) - (314) 427-8700 EXT. 6`;
                                           return `, ${normalizedAttorney}`;}
 
   const FLORISSANT_INELIGIBLE_CHARGES = new Set([
-    'SEAT BELT VIOLATION - OTHER',
     'RESISTING ARREST',
     'DOMESTIC ASSAULT',
     'MISCELLANEOUS OBSTRUCTING POLICE',

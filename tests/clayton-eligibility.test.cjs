@@ -147,10 +147,10 @@ test('new eligible Normandy-area courts retain their existing contact headers',(
   }
 });
 
-test('Florissant groups the listed charge titles and seatbelt violations in its ineligible section',()=>{
+test('Florissant keeps seatbelt violations eligible and groups the five excluded charge titles',()=>{
   const c = setup();
   c.getWarrantLabelForSummary = ()=> 'warrant';
-  const charges = ['Seat Belt Violation - Other','Resisting Arrest','Domestic Assault',
+  const charges = ['Resisting Arrest','Domestic Assault',
     'Miscellaneous Obstructing Police','Miscellaneous License/Permit Violation','Miscellaneous Ordinance Violation'];
   const excluded = charges.map((chargeDescription,index)=>({
     location:'Florissant Municipal',caseNumber:String(100+index),chargeDescription
@@ -158,6 +158,7 @@ test('Florissant groups the listed charge titles and seatbelt violations in its 
   const eligible = [
     {location:'Florissant Municipal',caseNumber:'200',chargeDescription:'Speeding'},
     {location:'Florissant Municipal',caseNumber:'201',chargeDescription:'Domestic Assault Amendment'},
+    {location:'Florissant Municipal',caseNumber:'203',chargeDescription:'Seat Belt Violation - Other'},
     {location:'Clayton Municipal',caseNumber:'202',chargeDescription:'Resisting Arrest'}
   ];
   const groups = c.buildOrderedJurisdictionGroups([...excluded,...eligible]);
