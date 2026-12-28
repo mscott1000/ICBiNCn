@@ -29,20 +29,20 @@ for (const panel of [false,true]) {
       const {context:c,click} = setup(panel);
       c.textBuilderState.data.courts = courts;
       click('confirmCourts');
-      assert.equal(c.textBuilderScreenTitle(),'Text Builder - New Court Date, Seatbelt?');
+      assert.equal(c.textBuilderScreenTitle(),'Text Builder - New Court Date, Florissant - Ineligible?');
       click('chooseNewCourtDateSeatbelt','Yes');
-      assert.equal(c.textBuilderScreenTitle(),'Text Builder - Seatbelt');
+      assert.equal(c.textBuilderScreenTitle(),'Text Builder - Florissant - Ineligible');
       c.textBuilderState.data.newCourtDateSeatbeltSummary = 'Case 123: seatbelt';
       click('confirmNewCourtDateSeatbelt');
       assert.equal(c.textBuilderState.screen,'newCourtDateInput');
       c.textBuilderState.data.newCourtDate = 'December 1';
       click('confirmNewCourtDate');
       assert.equal(c.textBuilderState.screen,'message');
-      assert.ok(c.textBuilderFollowUpNewCourtDateMessage().endsWith('\n\nAs a reminder, the seatbelt case is still active:\n\nCase 123: seatbelt\n\nYou can address this by phone or in-person with the Florissant clerk. It is now the only remaining warrant in Florissant, and they can provide options for you.'));
+      assert.ok(c.textBuilderFollowUpNewCourtDateMessage().endsWith('\n\nAs a reminder, these ineligible Florissant charges must be handled separately:\n\nCase 123: seatbelt\n\nContact the Florissant clerk by phone or in person to discuss your options.'));
       click('back'); click('back'); click('back');
       click('chooseNewCourtDateSeatbelt','No');
       assert.equal(c.textBuilderState.screen,'newCourtDateInput');
-      assert.ok(!c.textBuilderFollowUpNewCourtDateMessage().includes('seatbelt'));
+      assert.ok(!c.textBuilderFollowUpNewCourtDateMessage().includes('ineligible Florissant charges'));
     }
   });
   test(`${panel?'panel':'dock'}: other courts skip the prompt and blank summaries omit reminder`,()=>{
@@ -52,7 +52,7 @@ for (const panel of [false,true]) {
     assert.equal(c.textBuilderState.screen,'newCourtDateInput');
     c.textBuilderState.data.courts = ['Florissant'];
     c.textBuilderState.data.newCourtDateSeatbeltSummary = ' \n ';
-    assert.ok(!c.textBuilderFollowUpNewCourtDateMessage().includes('seatbelt'));
+    assert.ok(!c.textBuilderFollowUpNewCourtDateMessage().includes('ineligible Florissant charges'));
   });
 }
 

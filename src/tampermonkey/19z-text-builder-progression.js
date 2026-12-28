@@ -20,7 +20,7 @@ function progressionFieldKey(field){
 const normalizeTitle=title=>title.replace(/^Text Builder - /,'').replace(/ \(select all Courts.*\)$/,'');
 const reasonLabel=reason=>({
  'Out of Network':'Network','Repeat Attempt':'Repeat','Private Attorney':'PA','Initial Warrant':'Initial',
- 'Fresh Start Friday':'FSF','Florissant Seatbelt':'Seatbelt',[TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON]:'Not a Warrant'
+ 'Fresh Start Friday':'FSF',[TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON]:'Not a Warrant'
 })[reason]||reason||'Reason';
 const currentLabel=()=>{
  const {action,label}=intent||{};
