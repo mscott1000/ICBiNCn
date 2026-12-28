@@ -248,7 +248,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  await page.evaluate(()=>{textBuilderState.screen='root';renderTextBuilder();});await action('chooseRoot','Walk-In Client');await action('chooseStaff','Anna');
  await page.locator('[data-tb-input="eligibleCases"]').fill('FLORISSANT MUNICIPAL\n- 100: Eligible case - warrant');await action('confirmEligible');
  assert.ok((await page.locator('#moJsonTitle').textContent()).includes("Can'tDo Reason(s)"));
- await action('toggleMultipleReason','Florissant Seatbelt');await action('toggleMultipleReason','Fresh Start Friday');await action('confirmMultipleReasons');
+ await action('toggleMultipleReason','Florissant - Ineligible');await action('toggleMultipleReason','Fresh Start Friday');await action('confirmMultipleReasons');
  await page.locator('[data-tb-input="multipleFreshStartFriday"]').fill('ST. LOUIS COUNTY MUNICIPAL - (314) 615-8760 | FRESH START FRIDAYS*\n- 200: Other case - warrant');await action('confirmMultipleReasonInput');
  await page.locator('[data-tb-input="multipleFlorissantSeatbelt"]').fill('FLORISSANT MUNICIPAL\n- 300: Seatbelt - warrant');await action('confirmMultipleReasonInput');
  assert.equal(await page.locator('.moInfographicCard').count(),2);
@@ -257,7 +257,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'../src/tampermonkey',f),'utf8
  assert.deepEqual(await walkInSteps.evaluateAll(nodes=>nodes.map(node=>node.value)),[
   'Contact the Court clerk for the above',
   "Attend StL County Municipal's virtual docket any Friday at 10am",
-  'Circle back to the seatbelt case after we hear back on the Florissant cases we submit'
+  'Follow up on the ineligible charges after we hear back on the Florissant cases we submit'
  ]);
  await page.locator('[data-info-delete-step]').nth(1).click();
  assert.equal(await walkInSteps.count(),2);

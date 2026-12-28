@@ -11,7 +11,7 @@ function setup() {
   return c;
 }
 const path = "Can'tDo: Multiple Reasons";
-const labels = ['Private Attorney','Out of Network','Repeat Attempt','Fresh Start Friday','Initial Warrant','Recent FTA','Florissant Seatbelt'];
+const labels = ['Private Attorney','Out of Network','Repeat Attempt','Fresh Start Friday','Initial Warrant','Recent FTA','Florissant - Ineligible'];
 test('selection requires a reason, supports toggling, and visits all selected fields once',()=>{
   const c=setup();
   c.textBuilderMultipleReasonAction('chooseResearchType',path);
@@ -36,10 +36,10 @@ test('selection requires a reason, supports toggling, and visits all selected fi
   assert.ok(!message.includes('Summary:'));
   assert.ok(message.includes('Fresh Start Friday is a virtual court hearing'));
   assert.ok(message.includes('https://mocourts.webex.com/meet/courtney.whiteside'));
-  assert.ok(message.includes('The Court will not recall seatbelt charges through our program'));
+  assert.ok(message.includes('Our program cannot request a recall for those charges'));
   assert.equal((message.match(/Hello, this is Casey/g)||[]).length,1);
   c.textBuilderBack();
-  assert.ok(c.textBuilderScreenTitle().endsWith('Florissant Seatbelt'));
+  assert.ok(c.textBuilderScreenTitle().endsWith('Florissant - Ineligible'));
   assert.equal(c.textBuilderState.data.multipleRecentFta,'Summary: Recent FTA');
 });
 test('every single reason works; blank and deselected summaries are omitted',()=>{

@@ -268,10 +268,11 @@ test('Fines appears on ineligible case tables only when the image has a valid fi
 });
 test('mixed output puts the three conditional default steps only on the ineligible image',()=>{
  const c=setup({researchType:'CanDo + Can’tDo',eligibleCases:'CLAYTON MUNICIPAL\n- 1: Charge - warrant',
- multipleReasons:['Fresh Start Friday','Florissant Seatbelt'],multipleFreshStartFriday:'- 2: Charge - warrant',multipleFlorissantSeatbelt:'- 3: Seatbelt - open (no warrant found)'});
+ multipleReasons:['Fresh Start Friday','Florissant - Ineligible'],multipleFreshStartFriday:'- 2: Charge - warrant',multipleFlorissantSeatbelt:'- 3: Resisting Arrest - open (no warrant found)'});
  const [eligible,ineligible]=c.textBuilderInfographicSources().map(source=>c.textBuilderInfographicModel(source,measure));
+ assert.ok(ineligible.boxes.some(box=>box.text==='Florissant - Ineligible'));
  assert.equal(eligible.boxes.filter(box=>box.kind==='stepsHeading'||box.kind==='step').length,0);
  assert.equal(ineligible.boxes.find(box=>box.kind==='stepsHeading').text,'Next Steps');
  assert.equal(ineligible.boxes.filter(box=>box.kind==='step').map(box=>box.text).join('|'),
- "Contact the Court clerk for the above|Attend StL County Municipal's virtual docket any Friday at 10am|Circle back to the seatbelt case after we hear back on the Florissant cases we submit");
+ "Contact the Court clerk for the above|Attend StL County Municipal's virtual docket any Friday at 10am|Follow up on the ineligible charges after we hear back on the Florissant cases we submit");
 });

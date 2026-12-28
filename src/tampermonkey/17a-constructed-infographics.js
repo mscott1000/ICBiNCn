@@ -43,7 +43,7 @@ function textBuilderInfographicReasons() {
     {label:'Recent FTA',title:'Recent FTA, Not a Warrant Yet',path:'Can’tDo: Recent FTA, Not a Warrant Yet',key:'multipleRecentFta'},
     {label:'Eligible Court - Not a Warrant',title:'Eligible Court - Not a Warrant',path:'Can’tDo: Eligible Court - Not a Warrant',key:'multipleEligibleNoWarrant'},
     {label:'Out of Network',title:'Out of TIC Network',path:'Can’tDo: Out of Network',key:'multipleOutOfNetwork'},
-    {label:'Florissant Seatbelt',title:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt'},
+    {label:'Florissant - Ineligible',title:'Florissant - Ineligible',key:'multipleFlorissantSeatbelt'},
     {label:'Only Upcoming Dates Found',path:'Can’tDo: Only Upcoming Dates Found',key:'multipleUpcomingDates',upcomingOnly:true}
   ];
 }
@@ -294,8 +294,8 @@ function textBuilderInfographicModel(source,measure) {
     if (source.type === 'ineligible' && hasSection(textBuilderInfographicReasons().find(reason => reason.label === 'Fresh Start Friday').title)) {
       defaults.push(['fresh-start',"Attend StL County Municipal's virtual docket any Friday at 10am"]);
     }
-    if (source.type === 'ineligible' && hasSection('Florissant Seatbelt')) {
-      defaults.push(['seatbelt','Circle back to the seatbelt case after we hear back on the Florissant cases we submit']);
+    if (source.type === 'ineligible' && hasSection('Florissant - Ineligible')) {
+      defaults.push(['seatbelt','Follow up on the ineligible charges after we hear back on the Florissant cases we submit']);
     }
     for (const [key,text] of defaults) {
       const box = add(text,23,false,'step');

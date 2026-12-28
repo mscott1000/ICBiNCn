@@ -890,10 +890,10 @@ const TEXT_BUILDER_MULTIPLE_REASONS = [
   {label:'Fresh Start Friday',key:'multipleFreshStartFriday',placeholder:'Enter summary of Fresh Start Friday cases'},
   {label:'Initial Warrant',key:'multipleInitialWarrant',placeholder:"Enter summary of case(s) in 'initial warrant' status"},
   {label:'Recent FTA',key:'multipleRecentFta',placeholder:'Enter summary of cases with a recent Failure to Appear'},
-  {label:'Florissant Seatbelt',key:'multipleFlorissantSeatbelt',placeholder:'Enter case summary for the Florissant seatbelt charge(s)'},
+  {label:'Florissant - Ineligible',key:'multipleFlorissantSeatbelt',placeholder:'Enter the case summary for ineligible Florissant charges'},
   {label:TEXT_BUILDER_UPCOMING_REASON,key:'multipleUpcomingDates',placeholder:TEXT_BUILDER_UPCOMING_PLACEHOLDER}
 ];
-const TEXT_BUILDER_MULTIPLE_OUTPUT_ORDER = ['Repeat Attempt','Initial Warrant','Private Attorney','Fresh Start Friday','Recent FTA',TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON,'Out of Network','Florissant Seatbelt'];
+const TEXT_BUILDER_MULTIPLE_OUTPUT_ORDER = ['Repeat Attempt','Initial Warrant','Private Attorney','Fresh Start Friday','Recent FTA',TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON,'Out of Network','Florissant - Ineligible'];
 function textBuilderFreshStartFridaysBody() {return `I saw you mentioned St. Louis County. We found a warrant in the St. Louis County MUNICIPAL Court, which has a warrant program called 'Fresh Start Friday':
 
 Fresh Start Friday is a virtual court hearing, allowing those with warrants in the St. Louis County Municipal Court to log in and request a recall and a new court date without fear of arrest. This virtual docket is at 10:00 AM every Friday, except holidays. This link will take you to the virtual courtroom:
@@ -905,7 +905,7 @@ function textBuilderMultipleReasonText(reason) {
   if (!String(textBuilderState.data[reason.key] || '').trim()) return '';
   if (reason.label === TEXT_BUILDER_ELIGIBLE_NO_WARRANT_REASON) return TEXT_BUILDER_ELIGIBLE_NO_WARRANT_EXPLANATION;
   if (reason.label === 'Fresh Start Friday') return textBuilderFreshStartFridaysBody();
-  if (reason.label === 'Florissant Seatbelt') return textBuilderSeatbeltExplanation();
+  if (reason.label === 'Florissant - Ineligible') return textBuilderSeatbeltExplanation();
   return '';
 }
 function textBuilderPopulatedReasons() {return textBuilderSelectedReasons().filter(reason => String(textBuilderState.data[reason.key] || '').trim());}
@@ -916,8 +916,8 @@ function textBuilderHasEligible() {return String(textBuilderState.data.eligibleC
 function textBuilderHasIneligible() {return textBuilderPopulatedReasons().length > 0;}
 function textBuilderSeatbeltExplanation() {
   return textBuilderHasEligible() && (textBuilderState.data.researchType === 'CanDo + Can’tDo' || textBuilderState.data.workflow === 'walkInDropIn')
-    ? 'You also have a Florissant seatbelt case, which must be handled separately. The Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.'
-    : 'You have a Florissant seatbelt case, which must be handled separately. Please see the attached image for details.\n\nThe Court will not recall seatbelt charges through our program. Contact the Florissant clerk for information about handling them independently.';
+    ? 'You also have cases with ineligible charges in Florissant. Our program cannot request a recall for those charges. You can address them separately after we hear back on the cases we submit.'
+    : 'You have cases with ineligible charges in Florissant that must be handled separately. Please see the attached image for details.\n\nOur program cannot request a recall for those charges. Contact the Florissant clerk for information about handling them independently.';
 }
 function textBuilderSelectedReasons() {
   return TEXT_BUILDER_MULTIPLE_REASONS.filter(reason => (textBuilderState.data.multipleReasons || []).includes(reason.label));
@@ -1078,7 +1078,7 @@ function textBuilderBack() {const prev = textBuilderState.history.pop();
                             else {textBuilderState.screen = prev.screen;
                                   textBuilderState.data = prev.data;}
                             renderTextBuilder();}
-function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',upcomingDatesInput:TEXT_BUILDER_UPCOMING_REASON,eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',creveCoeurHearingType:'Creve Coeur Hearing Type',creveCoeurMeetingIdInput:'Meeting ID',newCourtDateSeatbelt:'New Court Date, Seatbelt?',newCourtDateSeatbeltInput:'Seatbelt',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
+function textBuilderScreenTitle() {const map = {multipleReasons:"Can'tDo Reason(s)",multipleReasonInput:`${TEXT_BUILDER_MULTIPLE_REASONS_PATH} - ${textBuilderSelectedReasons()[textBuilderState.data.multipleReasonIndex]?.label || ''}`,staff:'Tap In Staff',researchType:'Post-Research Reply',upcomingDatesInput:TEXT_BUILDER_UPCOMING_REASON,eligibleDropin:'Eligible Cases Drop-In',ineligibleDropin:'Ineligible Cases Drop-In',privateAttorneyDropin:'Ineligible Cases Drop-In',courts:'Court Options (select all Courts in which a case was found)',ftaDateInput:'FTA Date',address:'Address',addressInput:'Address',followUp:'Follow-Up',followUpReadyDay:'Ready to Submit',newCourtDateInput:'New Court Date',creveCoeurHearingType:'Creve Coeur Hearing Type',creveCoeurMeetingIdInput:'Meeting ID',newCourtDateSeatbelt:'New Court Date, Florissant - Ineligible?',newCourtDateSeatbeltInput:'Florissant - Ineligible',legalAidResources:'Legal Aid Resources',legalAidResourceOptions:textBuilderState.data.legalAidCategory,legalAidMessage:'Constructed Message',message:'Constructed Message'};
                                   const suffix = map[textBuilderState.screen];
                                   return suffix ? `Text Builder - ${suffix}` : 'Text Builder';}
 function textBuilderOptionBlockClass(title,centered,action) {if (centered) return ' moTextBuilderRootBlock';
@@ -1164,7 +1164,7 @@ function textBuilderFollowUpNewCourtDateMessage() {
   const attendance = virtual
     ? `You MUST attend the Creve Coeur hearing virtually${courts.length > 1 ? ' and appear in person for your other court dates' : ''} or a warrant will be issued.`
     : 'You MUST appear in-person or a warrant will be issued.';
-  return `Hello, this is ${d.staff} with the Tap In Center - good news! ${courtText} and you have a NEW COURT DATE:\n\n${dates}\n\n${attendance} The Tap In Center is only able to request this recall ONCE PER CASE.${courts.includes('Florissant') ? textBuilderOptionalBlock(d.newCourtDateSeatbeltSummary,(summary) => `\n\nAs a reminder, the seatbelt case is still active:\n\n${summary}\n\nYou can address this by phone or in-person with the Florissant clerk. It is now the only remaining warrant in Florissant, and they can provide options for you.`) : ''}`;
+  return `Hello, this is ${d.staff} with the Tap In Center - good news! ${courtText} and you have a NEW COURT DATE:\n\n${dates}\n\n${attendance} The Tap In Center is only able to request this recall ONCE PER CASE.${courts.includes('Florissant') ? textBuilderOptionalBlock(d.newCourtDateSeatbeltSummary,(summary) => `\n\nAs a reminder, these ineligible Florissant charges must be handled separately:\n\n${summary}\n\nContact the Florissant clerk by phone or in person to discuss your options.`) : ''}`;
 }
 function textBuilderBuildMessage() {
   const message = textBuilderMessageBody();
@@ -1258,8 +1258,8 @@ function renderTextBuilder() {const dockTitle = dock.querySelector('#moJsonTitle
                               else if (s === 'legalAidResources') html = textBuilderOptions('Legal Aid Resources',TEXT_BUILDER_LEGAL_AID_CATEGORIES,'chooseLegalAidCategory',false,false,true) + textBuilderActions();
                               else if (s === 'legalAidResourceOptions') html = textBuilderOptions(textBuilderState.data.legalAidCategory,TEXT_BUILDER_LEGAL_AID_OPTIONS[textBuilderState.data.legalAidCategory] || [],'chooseLegalAidResource',false,false,true) + textBuilderActions();
                               else if (s === 'followUpReadyDay') html = textBuilderOptions('Ready to Submit',['Today is Monday','Today is Tuesday','Today is Wed-Sun'],'chooseFollowUpReadyDay',false) + textBuilderActions();
-                              else if (s === 'newCourtDateSeatbelt') html = `<div class="moBlock">Do we need to remind them of a Florissant seatbelt charge?</div>` + textBuilderOptions('New Court Date, Seatbelt?',['Yes','No'],'chooseNewCourtDateSeatbelt',false) + textBuilderActions();
-                              else if (s === 'newCourtDateSeatbeltInput') html = textBuilderTextarea('Seatbelt','Enter case summary for the Florissant seatbelt charge(s)','confirmNewCourtDateSeatbelt','newCourtDateSeatbeltSummary');
+                              else if (s === 'newCourtDateSeatbelt') html = `<div class="moBlock">Do we need to remind them about ineligible Florissant charges?</div>` + textBuilderOptions('New Court Date, Florissant - Ineligible?',['Yes','No'],'chooseNewCourtDateSeatbelt',false) + textBuilderActions();
+                              else if (s === 'newCourtDateSeatbeltInput') html = textBuilderTextarea('Florissant - Ineligible','Enter the case summary for ineligible Florissant charges','confirmNewCourtDateSeatbelt','newCourtDateSeatbeltSummary');
                               else if (s === 'newCourtDateInput') html = textBuilderTextarea('New Court Date','Enter one court date per line, including the court name for each date.','confirmNewCourtDate','newCourtDate');
                               else if (s === 'creveCoeurHearingType') html = textBuilderOptions('Creve Coeur Hearing Type',['In-Person','Virtual'],'chooseCreveCoeurHearingType',false) + textBuilderActions();
                               else if (s === 'creveCoeurMeetingIdInput') html = textBuilderTextarea('Meeting ID','Enter the Creve Coeur Webex Meeting ID','confirmCreveCoeurMeetingId','creveCoeurMeetingId');

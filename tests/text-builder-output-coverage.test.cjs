@@ -30,18 +30,18 @@ test('all nine reasons share omission decisions across mixed, multiple and Walk-
   assert.equal((text.match(/thank you for/g)||[]).length,mode==='mixed'?1:mode==='walkin'?1:0);
   d.multipleFreshStartFriday=' ';d.multipleFlorissantSeatbelt='';
   assert.equal(c.textBuilderInfographicSources().find(s=>s.type==='ineligible').sections.length,7);
-  const without=mode==='walkin'?c.textBuilderDropInIneligibleMessage():c.textBuilderBuildMessage();assert.ok(!without.includes('webex'));assert.ok(!without.includes('seatbelt charges'));
+  const without=mode==='walkin'?c.textBuilderDropInIneligibleMessage():c.textBuilderBuildMessage();assert.ok(!without.includes('webex'));assert.ok(!without.includes('ineligible charges in Florissant'));
   d.multipleReasons=[];assert.ok(!c.textBuilderInfographicSources().some(s=>s.type==='ineligible'));assert.ok(!c.textBuilderBuildMessage().includes('what we CANNOT assist with'));
  }
 });
 test('seatbelt explanation changes with actual eligible content; CanDo Everything ignores old seatbelt fields',()=>{
- const c=setup({researchType:'CanDo + Can’tDo',eligibleCases:entry,multipleReasons:['Florissant Seatbelt'],multipleFlorissantSeatbelt:entry});
- const seatbelt='You also have a Florissant seatbelt case, which must be handled separately. The Court will not recall seatbelt charges, but they can be handled independently after we hear back on the cases we submit.';
+ const c=setup({researchType:'CanDo + Can’tDo',eligibleCases:entry,multipleReasons:['Florissant - Ineligible'],multipleFlorissantSeatbelt:entry});
+ const seatbelt='You also have cases with ineligible charges in Florissant. Our program cannot request a recall for those charges. You can address them separately after we hear back on the cases we submit.';
  assert.ok(c.textBuilderBuildMessage().includes(seatbelt));
  assert.ok(!c.textBuilderBuildMessage().includes('Please see the attached image for details.'));
  c.textBuilderState.data.eligibleCases='';assert.match(c.textBuilderBuildMessage(),/Contact the Florissant clerk/);
  c.textBuilderState.data.researchType='CanDo: Everything';c.textBuilderState.data.eligibleCases=entry;c.textBuilderState.data.seatbeltViolations='stale seatbelt';
- assert.equal(c.textBuilderNeedsSeatbeltViolations(),false);assert.ok(!c.textBuilderBuildMessage().includes('seatbelt'));
+ assert.equal(c.textBuilderNeedsSeatbeltViolations(),false);assert.ok(!c.textBuilderBuildMessage().includes('ineligible Florissant charges'));
  assert.equal(c.textBuilderInfographicSources().length,1);
 });
 test('follow-up date and seatbelt summaries stay in text, with no image even if stale research data exists',()=>{
