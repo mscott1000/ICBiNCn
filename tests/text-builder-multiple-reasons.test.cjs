@@ -36,7 +36,7 @@ test('selection requires a reason, supports toggling, and visits all selected fi
   assert.ok(!message.includes('Summary:'));
   assert.ok(message.includes('Fresh Start Friday is a virtual court hearing'));
   assert.ok(message.includes('https://mocourts.webex.com/meet/courtney.whiteside'));
-  assert.ok(message.includes('Our program cannot request a recall for those charges'));
+  assert.ok(message.includes('At least one charge in Florissant must be handled separately. The Court will not recall charges of this kind, but they can be handled independently after we hear back on what we submit.'));
   assert.equal((message.match(/Hello, this is Casey/g)||[]).length,1);
   c.textBuilderBack();
   assert.ok(c.textBuilderScreenTitle().endsWith('Florissant - Ineligible'));
