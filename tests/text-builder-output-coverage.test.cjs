@@ -39,7 +39,7 @@ test('seatbelt explanation changes with actual eligible content; CanDo Everythin
  const seatbelt='You also have cases with ineligible charges in Florissant. Our program cannot request a recall for those charges. You can address them separately after we hear back on the cases we submit.';
  assert.ok(c.textBuilderBuildMessage().includes(seatbelt));
  assert.ok(!c.textBuilderBuildMessage().includes('Please see the attached image for details.'));
- c.textBuilderState.data.eligibleCases='';assert.match(c.textBuilderBuildMessage(),/Contact the Florissant clerk/);
+ c.textBuilderState.data.eligibleCases='';assert.ok(c.textBuilderBuildMessage().includes('At least one charge in Florissant must be handled separately. The Court will not recall charges of this kind, but they can be handled independently after we hear back on what we submit.'));
  c.textBuilderState.data.researchType='CanDo: Everything';c.textBuilderState.data.eligibleCases=entry;c.textBuilderState.data.seatbeltViolations='stale seatbelt';
  assert.equal(c.textBuilderNeedsSeatbeltViolations(),false);assert.ok(!c.textBuilderBuildMessage().includes('ineligible Florissant charges'));
  assert.equal(c.textBuilderInfographicSources().length,1);

@@ -917,7 +917,7 @@ function textBuilderHasIneligible() {return textBuilderPopulatedReasons().length
 function textBuilderSeatbeltExplanation() {
   return textBuilderHasEligible() && (textBuilderState.data.researchType === 'CanDo + Can’tDo' || textBuilderState.data.workflow === 'walkInDropIn')
     ? 'You also have cases with ineligible charges in Florissant. Our program cannot request a recall for those charges. You can address them separately after we hear back on the cases we submit.'
-    : 'You have cases with ineligible charges in Florissant that must be handled separately. Please see the attached image for details.\n\nOur program cannot request a recall for those charges. Contact the Florissant clerk for information about handling them independently.';
+    : 'At least one charge in Florissant must be handled separately. The Court will not recall charges of this kind, but they can be handled independently after we hear back on what we submit.';
 }
 function textBuilderSelectedReasons() {
   return TEXT_BUILDER_MULTIPLE_REASONS.filter(reason => (textBuilderState.data.multipleReasons || []).includes(reason.label));
